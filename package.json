@@ -1,6 +1,7 @@
 {
   "name": "paypal-developer-cli-assets",
   "private": true,
+  "license": "Apache-2.0",
   "description": "Tests and checks for the webhook assets that paypal init copies; not published",
   "engines": {
     "node": ">=20.15"
