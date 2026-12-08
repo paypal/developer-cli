@@ -83,3 +83,7 @@ npm install
 npm run typecheck
 npm test
 ```
+
+## Support
+
+Report bugs and request features on the [Issues](../../issues) tab, using the issue templates. This repository is not accepting pull requests at this time.

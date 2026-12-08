@@ -1,0 +1,66 @@
+name: Bug Report - PayPal Developer CLI
+description: Report a bug or unexpected behavior with the PayPal Developer CLI
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug with the PayPal Developer CLI! Please fill out the sections below.
+        Do not include client secrets or access tokens in this issue.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the CLI is this bug related to?
+      options:
+        - paypal init (scaffolding)
+        - Webhook handler or webhook inbox in a scaffolded project
+        - Webhook event templates
+        - Updating the CLI
+        - Other (please specify in additional context)
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug, and what you expected instead
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands you ran, in order
+      placeholder: |
+        1. Run `paypal init`
+        2. ...
+        3. See error
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: CLI version
+      description: Output of `paypal --version`
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Node.js version
+      placeholder: "e.g., macOS 15, Node.js 22.3.0"
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Error output, logs or screenshots (remove any secrets first)
+    validations:
+      required: false
