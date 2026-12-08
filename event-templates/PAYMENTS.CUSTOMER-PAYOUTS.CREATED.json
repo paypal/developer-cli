@@ -1,0 +1,42 @@
+{
+  "rank": 17,
+  "event_type": "PAYMENTS.CUSTOMER-PAYOUTS.CREATED",
+  "version": "2.0",
+  "versions_available": [
+    "1.0",
+    "2.0"
+  ],
+  "payload": {
+    "id": "WH-COC11055RA711503B-4YM959094A144403T",
+    "create_time": "2023-06-02T01:02:59Z",
+    "resource_type": "payments.customer-payouts",
+    "event_type": "PAYMENTS.CUSTOMER-PAYOUTS.CREATED",
+    "summary": "A payout is watermarked and reserved.",
+    "resource": {
+      "transaction_id": "40A70779AC2958610",
+      "created_time": "2023-06-02T01:01:59Z",
+      "updated_time": "2023-06-02T01:01:59Z",
+      "amount": {
+        "currency_code": "EUR",
+        "value": "3454.54"
+      },
+      "links": [
+        {
+          "href": "https://api.sandbox.paypal.com/v2/payments/customer-payouts/357CAQSN9SA8L1680245999123",
+          "rel": "self",
+          "method": "GET"
+        }
+      ],
+      "id": "357CAQSN9SA8L1680245999123",
+      "merchant_id": "5HRB9N2672U5L",
+      "status": "CREATED",
+      "payout_period": {
+        "start_time": "2023-06-01T00:00:00Z",
+        "end_time": "2023-06-01T23:59:59Z"
+      },
+      "payout_disbursement_date": "2023-06-03"
+    },
+    "links": [],
+    "resource_version": "2.0"
+  }
+}
