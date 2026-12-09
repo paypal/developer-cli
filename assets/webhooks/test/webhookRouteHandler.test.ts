@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { MAX_PROCESSED_EVENT_IDS } from "../assets/webhooks/server/constants.js";
-import { forLog, recordEvent } from "../assets/webhooks/server/webhookRouteHandler.js";
+import { MAX_PROCESSED_EVENT_IDS } from "../server/constants.js";
+import { forLog, recordEvent } from "../server/webhookRouteHandler.js";
 
 describe("values written to the log", () => {
   it("lose line breaks and control characters, so they can't fake a log line", () => {

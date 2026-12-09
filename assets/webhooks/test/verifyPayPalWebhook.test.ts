@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import {
   CERT_FETCH_LIMIT,
   CERT_FETCH_WINDOW_MS,
-} from "../assets/webhooks/server/constants.js";
-import { isWebhookDevelopmentModeEnabled } from "../assets/webhooks/server/environment.js";
-import { verifyPayPalWebhook } from "../assets/webhooks/server/verifyPayPalWebhook.js";
+} from "../server/constants.js";
+import { isWebhookDevelopmentModeEnabled } from "../server/environment.js";
+import { verifyPayPalWebhook } from "../server/verifyPayPalWebhook.js";
 import {
   DEV_ENV,
   SIMULATOR_WEBHOOK_ID,

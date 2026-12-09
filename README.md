@@ -18,6 +18,7 @@ A PayPal webhook handler with offline signature verification, and a dev-mode web
 | `server/devWebhookVerification.ts` | Simulator and CLI checks, loaded only in dev mode; a production build can leave it out of its compiled output | Node.js 20.15+ |
 | `server/*.ts` (the rest) | `createWebhookRouter()`: the webhook route, the inbox API, and the inbox on your pages | Express 5 |
 | `client/*` | The `<paypal-webhook-assistant>` inbox | Any server that serves the files |
+| `test/*` | Tests for the files above. `paypal init` copies only `server/` and `client/`, so these are never added to a project | Dev only |
 
 The files import each other with `.js` extensions and don't use `__dirname`, so they work in CommonJS and ESM projects.
 
@@ -76,7 +77,7 @@ The CLI copies `server/*` to `server/webhooks/` and `client/*` to `client/shared
 
 ### Tests
 
-The root `package.json` holds only the tests and checks; nothing outside `assets/webhooks/` is copied. The type-check uses the v6 sample server's compiler options.
+The root `package.json` holds only the tools for the tests and checks. The tests are in `assets/webhooks/test/`. The type-check uses the v6 sample server's compiler options.
 
 ```sh
 npm install

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { get as httpGet } from "node:http";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 
-import { createWebhookRouter } from "../assets/webhooks/server/webhookRouter.js";
+import { createWebhookRouter } from "../server/webhookRouter.js";
 import {
   DEV_ENV,
   DEV_SECRET,

@@ -15,8 +15,8 @@ import {
   CLI_SIGNATURE_AUDIENCE,
   HEADERS,
   SIMULATOR_WEBHOOK_ID,
-} from "../assets/webhooks/server/constants.js";
-import { createWebhookRouter } from "../assets/webhooks/server/webhookRouter.js";
+} from "../server/constants.js";
+import { createWebhookRouter } from "../server/webhookRouter.js";
 
 export const WEBHOOK_ID = "WH-TEST-0001";
 export const DEV_SECRET = "a".repeat(64);

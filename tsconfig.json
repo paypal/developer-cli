@@ -12,5 +12,5 @@
     "strict": true,
     "target": "es2017"
   },
-  "include": ["assets/webhooks/server", "test"]
+  "include": ["assets/webhooks/server", "assets/webhooks/test"]
 }

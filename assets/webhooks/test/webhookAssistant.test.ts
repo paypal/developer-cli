@@ -8,7 +8,7 @@ import { after, afterEach, before, beforeEach, describe, it } from "node:test";
 import express from "express";
 import type { Server } from "node:http";
 
-import { createWebhookAssistantPageHandler } from "../assets/webhooks/server/webhookAssistant.js";
+import { createWebhookAssistantPageHandler } from "../server/webhookAssistant.js";
 import { DEV_ENV, setEnv, snapshotEnv } from "./helpers.js";
 
 const PAGE = "<html><body><h1>page</h1></body></html>";
