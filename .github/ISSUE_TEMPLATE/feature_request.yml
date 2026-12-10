@@ -1,6 +1,6 @@
 name: Feature Request - PayPal Developer CLI
 description: Suggest a new feature or improvement for the PayPal Developer CLI
-labels: ["feature", "needs-triage"]
+labels: ["improvement"]
 body:
   - type: markdown
     attributes:

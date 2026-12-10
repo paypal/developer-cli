@@ -73,7 +73,7 @@ The inbox shows the last 25 events received while the app runs. Its API (`GET`/`
 
 ### With `paypal init`
 
-The CLI copies `server/*` to `server/webhooks/` and `client/*` to `client/shared/`, mounts `createWebhookRouter()` with the project's API base path and `CLIENT_STATIC_DIRECTORY`, and adds `PAYPAL_WEBHOOK_ID` to `.env.example`. It copies every file in those folders, so keep anything else out of them. `paypal init` currently pulls `feat/webhook-assets`; once `main` is reviewed it will pin a reviewed commit of `main`, so a change here reaches `paypal init` only when the pin moves.
+The CLI copies `server/*` to `server/webhooks/` and `client/*` to `client/shared/`, mounts `createWebhookRouter()` with the project's API base path and `CLIENT_STATIC_DIRECTORY`, and adds `PAYPAL_WEBHOOK_ID` to `.env.example`. It copies every file in those folders, so keep anything else out of them. `paypal init` doesn't follow a branch: it fetches the assets at the commit named in the CLI's source pin, so a change here reaches `paypal init` only when the pin moves.
 
 ### Tests
 
