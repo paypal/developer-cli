@@ -145,10 +145,12 @@ describe("cert URLs", () => {
     assert.equal(fetchMock.mock.callCount(), 2);
   });
 
-  it("fails closed when PayPal answers with an error", async () => {
-    mock.method(globalThis, "fetch", async () => new Response("", { status: 404 }));
+  it("fails closed when PayPal answers with an error, and releases the response", async () => {
+    const notFound = new Response("Not Found", { status: 404 });
+    mock.method(globalThis, "fetch", async () => notFound);
     const body = eventBody();
     assert.equal(await verifyPayPalWebhook(paypalHeaders(body), body), undefined);
+    assert.equal(notFound.bodyUsed, true);
   });
 });
 

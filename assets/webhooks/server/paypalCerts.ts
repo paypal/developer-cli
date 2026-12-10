@@ -101,7 +101,12 @@ async function fetchCert(certUrl: string): Promise<string | undefined> {
       redirect: "error",
       signal: AbortSignal.timeout(CERT_FETCH_TIMEOUT_MS),
     });
-    const cert = response.ok ? await response.text() : "";
+    if (!response.ok) {
+      // an unread body would hold the connection open
+      await response.body?.cancel();
+      return undefined;
+    }
+    const cert = await response.text();
     // an empty body isn't a cert, so it isn't cached
     if (!cert) {
       return undefined;
