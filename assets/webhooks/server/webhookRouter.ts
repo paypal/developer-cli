@@ -12,6 +12,7 @@
 import express, { Router } from "express";
 import type { NextFunction, Request, Response } from "express";
 
+import { MAX_WEBHOOK_BODY_SIZE } from "./constants.js";
 import {
   isPayPalWebhookIdSet,
   isWebhookDevelopmentModeEnabled,
@@ -54,8 +55,9 @@ export function createWebhookRouter({
     endpoint,
     skipUnless(() => isPayPalWebhookIdSet() || isWebhookDevelopmentModeEnabled()),
     // every body is read raw, so one that isn't JSON simply fails verification
-    express.raw({ type: () => true }),
+    express.raw({ type: () => true, limit: MAX_WEBHOOK_BODY_SIZE }),
     webhookRouteHandler,
+    answerBodyTooLarge,
   );
 
   // the webhook inbox's list and Clear all; dev mode only, since the list
@@ -144,6 +146,25 @@ function isOwnOrigin(origin: string, request: Request): boolean {
   } catch {
     return false;
   }
+}
+
+// A body over MAX_WEBHOOK_BODY_SIZE gets a logged 413 rather than Express's
+// HTML error page. PayPal keeps retrying such an event, so the log is how
+// anyone finds out. Other errors go on to the app's error handler.
+function answerBodyTooLarge(
+  error: unknown,
+  _request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  if ((error as { type?: unknown } | undefined)?.type !== "entity.too.large") {
+    next(error);
+    return;
+  }
+  console.error(
+    `PayPal webhooks: rejected a webhook body over ${MAX_WEBHOOK_BODY_SIZE}, before verifying it. If PayPal sent it, raise MAX_WEBHOOK_BODY_SIZE in constants.ts.`,
+  );
+  response.status(413).json({ error: "Webhook body is too large" });
 }
 
 // skips the route, so Express answers 404, unless the condition holds

@@ -58,6 +58,18 @@ describe("POST {apiBasePath}/webhooks/events", () => {
     ]);
   });
 
+  it("answers a body over the size limit with a logged 413, not an HTML page", async () => {
+    setEnv(DEV_ENV);
+    const error = mock.method(console, "error", () => {});
+    server = await startServer();
+
+    const response = await post(Buffer.alloc(1024 * 1024 + 1, "a"), {});
+
+    assert.equal(response.status, 413);
+    assert.deepEqual(await response.json(), { error: "Webhook body is too large" });
+    assert.equal(error.mock.callCount(), 1);
+  });
+
   it("answers 401 to an unsigned event", async () => {
     setEnv(DEV_ENV);
     server = await startServer();

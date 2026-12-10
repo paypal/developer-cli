@@ -25,6 +25,9 @@ export const CERT_FETCH_TIMEOUT_MS = 10 * 1000;
 export const CERT_FETCH_LIMIT = 10;
 export const CERT_FETCH_WINDOW_MS = 60 * 1000;
 
+// largest webhook body read; PayPal's events are far smaller (see webhookRouter.ts)
+export const MAX_WEBHOOK_BODY_SIZE = "1mb";
+
 // how far a delivery's transmission time may be from now (see paypalSignature.ts)
 export const TRANSMISSION_TIME_TOLERANCE_MS = 5 * 60 * 1000;
 
