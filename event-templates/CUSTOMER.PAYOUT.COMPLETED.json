@@ -1,0 +1,46 @@
+{
+  "rank": 22,
+  "event_type": "CUSTOMER.PAYOUT.COMPLETED",
+  "version": "1.0",
+  "versions_available": [
+    "1.0"
+  ],
+  "payload": {
+    "id": "WH-29H04174VA171590Y-15T39252MK897181P",
+    "create_time": "2018-06-29T18:39:07.118Z",
+    "resource_type": "payouts",
+    "event_type": "CUSTOMER.PAYOUT.COMPLETED",
+    "summary": "Payout has completed.",
+    "resource": {
+      "amount": {
+        "currency_code": "USD",
+        "value": "1500.00"
+      },
+      "payout_status": {
+        "status": "COMPLETED"
+      },
+      "create_time": "2018-06-29T18:38:38.000Z",
+      "destination": {
+        "id": "CC-CBYJLKC9HGN7S",
+        "type": "FINANCIAL_INSTRUMENT_ID"
+      },
+      "id": "4324324DSFDSFDSF",
+      "merchant_id": "ZLFUUPW93YVFY"
+    },
+    "links": [
+      {
+        "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-29H04174VA171590Y-15T39252MK897181P",
+        "rel": "self",
+        "method": "GET",
+        "encType": "application/json"
+      },
+      {
+        "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-29H04174VA171590Y-15T39252MK897181P/resend",
+        "rel": "resend",
+        "method": "POST",
+        "encType": "application/json"
+      }
+    ],
+    "event_version": "1.0"
+  }
+}

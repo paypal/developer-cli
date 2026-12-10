@@ -1,0 +1,60 @@
+{
+  "rank": 16,
+  "event_type": "REPORTING.REPORT.AVAILABLE",
+  "version": "1.0",
+  "versions_available": [
+    "1.0"
+  ],
+  "payload": {
+    "id": "WH-3BC87562XN2588906-1GN955435R663487G",
+    "create_time": "2023-05-30T12:30:00Z",
+    "resource_type": "report-available-event",
+    "event_type": "REPORTING.REPORT.AVAILABLE",
+    "summary": "Report available notification.",
+    "resource": {
+      "entities": [
+        {
+          "id": "VJTT2VT5K34EA",
+          "tenant": "PAYPAL",
+          "type": "ACCOUNT",
+          "include_children": "false"
+        }
+      ],
+      "report_id": "30950231877024431187125338126",
+      "channel": "API",
+      "merchant_account_id": "CR87QHB7JTRSC",
+      "report_type": "DISBURSEMENT",
+      "created_date": "2023-05-30T12:30:00Z",
+      "report_files": [
+        {
+          "file_format": "CSV",
+          "file_size": "900000",
+          "part_number": "1",
+          "total_number": "1",
+          "links": [
+            {
+              "href": "https://api.sandbox.paypal.com/v2/reporting/reports/30950231877024431187125338126-1/download",
+              "rel": "self",
+              "method": "GET"
+            }
+          ]
+        }
+      ]
+    },
+    "links": [
+      {
+        "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-3BC87562XN2588906-1GN955435R663487G",
+        "rel": "self",
+        "method": "GET",
+        "encType": "application/json"
+      },
+      {
+        "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-3BC87562XN2588906-1GN955435R663487G/resend",
+        "rel": "resend",
+        "method": "POST",
+        "encType": "application/json"
+      }
+    ],
+    "event_version": "1.0"
+  }
+}

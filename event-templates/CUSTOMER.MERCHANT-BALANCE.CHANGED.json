@@ -1,0 +1,57 @@
+{
+  "rank": 29,
+  "event_type": "CUSTOMER.MERCHANT-BALANCE.CHANGED",
+  "version": "2.0",
+  "versions_available": [
+    "1.0",
+    "2.0"
+  ],
+  "payload": {
+    "id": "WH-54B84633BG2414129-9TJ96764Y1940343W",
+    "create_time": "2025-10-01T12:00:10.000Z",
+    "resource_type": "transaction-record",
+    "event_type": "CUSTOMER.MERCHANT-BALANCE.CHANGED",
+    "summary": "Merchantbalancehaschanged.",
+    "resource": {
+      "record_id": "50541458TP9864441",
+      "amount_breakdown": {
+        "gross_transaction_amount": {
+          "currency_code": "USD",
+          "value": "1000.0"
+        },
+        "net_transaction_amount": {
+          "currency_code": "USD",
+          "value": "916.0"
+        },
+        "settlement_amount": {
+          "currency_code": "USD",
+          "value": "916.0"
+        },
+        "total_net_fees": {
+          "currency_code": "EUR",
+          "value": "-84.0"
+        }
+      },
+      "party_id": "VCQA59BJ72WGW",
+      "created_at": "2025-10-01T12:00:00.000Z",
+      "merchant_id": "VCQA59BJ72WGW",
+      "record_subtype": "Received",
+      "record_type": "Payout"
+    },
+    "links": [
+      {
+        "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-54B84633BG2414129-9TJ96764Y1940343W",
+        "rel": "self",
+        "method": "GET",
+        "encType": "application/json"
+      },
+      {
+        "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-54B84633BG2414129-9TJ96764Y1940343W/resend",
+        "rel": "resend",
+        "method": "POST",
+        "encType": "application/json"
+      }
+    ],
+    "event_version": "2.0"
+  }
+}

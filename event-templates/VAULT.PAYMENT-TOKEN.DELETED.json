@@ -1,0 +1,37 @@
+{
+  "rank": 13,
+  "event_type": "VAULT.PAYMENT-TOKEN.DELETED",
+  "version": "3.0",
+  "versions_available": [
+    "1.0",
+    "2.0",
+    "3.0"
+  ],
+  "payload": {
+    "id": "WH-03E96772507106207-61Y93395HL153024T",
+    "create_time": "2024-03-28T06:13:40.084Z",
+    "resource_type": "payment_token",
+    "event_type": "VAULT.PAYMENT-TOKEN.DELETED",
+    "summary": "A payment token has been deleted.",
+    "resource": {
+      "id": "1wv29133da615352j",
+      "time_updated": "2024-03-27T23:13:40.056-07:00"
+    },
+    "links": [
+      {
+        "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-03E96772507106207-61Y93395HL153024T",
+        "rel": "self",
+        "method": "GET",
+        "encType": "application/json"
+      },
+      {
+        "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-03E96772507106207-61Y93395HL153024T/resend",
+        "rel": "resend",
+        "method": "POST",
+        "encType": "application/json"
+      }
+    ],
+    "event_version": "1.0",
+    "resource_version": "3.0"
+  }
+}

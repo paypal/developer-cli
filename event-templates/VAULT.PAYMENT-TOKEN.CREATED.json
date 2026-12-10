@@ -1,0 +1,88 @@
+{
+  "rank": 28,
+  "event_type": "VAULT.PAYMENT-TOKEN.CREATED",
+  "version": "3.0",
+  "versions_available": [
+    "1.0",
+    "2.0",
+    "3.0"
+  ],
+  "payload": {
+    "id": "WH-0BK27028WM1950300-9MN829590A660344W",
+    "create_time": "2024-03-28T06:04:37.171Z",
+    "resource_type": "payment_token",
+    "event_type": "VAULT.PAYMENT-TOKEN.CREATED",
+    "summary": "A payment token has been created.",
+    "resource": {
+      "metadata": {
+        "order_id": "8N831736TA308761D"
+      },
+      "time_created": "2024-03-27T23:04:37.154-07:00",
+      "links": [
+        {
+          "href": "https://api.sandbox.paypal.com/v3/vault/payment-tokens/1wv29133da615352j",
+          "rel": "self",
+          "method": "GET",
+          "encType": "application/json"
+        },
+        {
+          "href": "https://api.sandbox.paypal.com/v3/vault/payment-tokens/1wv29133da615352j",
+          "rel": "delete",
+          "method": "DELETE",
+          "encType": "application/json"
+        }
+      ],
+      "id": "1wv29133da615352j",
+      "payment_source": {
+        "paypal": {
+          "shipping": {
+            "name": {
+              "full_name": "Timothy Chris"
+            },
+            "address": {
+              "address_line_1": "162620 Holcomb Bridge Road #511",
+              "admin_area_2": "Pimento",
+              "admin_area_1": "IN",
+              "postal_code": "47866",
+              "country_code": "US"
+            }
+          },
+          "usage_type": "MERCHANT",
+          "customer_type": "CONSUMER",
+          "email_address": "merchant@example.com",
+          "payer_id": "UXY4WCFQJQL8N",
+          "name": {
+            "given_name": "Timothy",
+            "surname": "Chris",
+            "full_name": "Timothy Chris"
+          },
+          "phone": {
+            "phone_number": {
+              "country_code": "US",
+              "national_number": "2603439663"
+            }
+          }
+        }
+      },
+      "customer": {
+        "id": "paypal_user_5"
+      }
+    },
+    "links": [
+      {
+        "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-0BK27028WM1950300-9MN829590A660344W",
+        "rel": "self",
+        "method": "GET",
+        "encType": "application/json"
+      },
+      {
+        "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-0BK27028WM1950300-9MN829590A660344W/resend",
+        "rel": "resend",
+        "method": "POST",
+        "encType": "application/json"
+      }
+    ],
+    "event_version": "1.0",
+    "resource_version": "3.0"
+  }
+}

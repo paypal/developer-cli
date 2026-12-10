@@ -1,0 +1,16 @@
+{
+  // the compiler options of the v6 sample's server, which the assets are
+  // copied into
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "es2017"
+  },
+  "include": ["assets/webhooks/server", "assets/webhooks/test"]
+}
