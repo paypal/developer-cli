@@ -12,7 +12,11 @@
 import express, { Router } from "express";
 import type { NextFunction, Request, Response } from "express";
 
-import { MAX_WEBHOOK_BODY_SIZE } from "./constants.js";
+import {
+  MAX_WEBHOOK_BODY_SIZE,
+  RATE_LIMIT_WINDOW_MS,
+  WEBHOOK_RATE_LIMIT,
+} from "./constants.js";
 import {
   isPayPalWebhookIdSet,
   isWebhookDevelopmentModeEnabled,
@@ -24,7 +28,7 @@ import {
   listInboxEventsRouteHandler,
 } from "./inboxEvents.js";
 import { createWebhookAssistantPageHandler } from "./webhookAssistant.js";
-import { webhookRouteHandler } from "./webhookRouteHandler.js";
+import { logRejection, webhookRouteHandler } from "./webhookRouteHandler.js";
 
 export interface WebhookRouterOptions {
   /** The webhook route is `{apiBasePath}/webhooks/events`. Default "/paypal-api". */
@@ -54,7 +58,9 @@ export function createWebhookRouter({
   router.post(
     endpoint,
     skipUnless(() => isPayPalWebhookIdSet() || isWebhookDevelopmentModeEnabled()),
-    // every body is read raw, so one that isn't JSON simply fails verification
+    limitRequestRate(),
+    requireJsonContentType,
+    // read raw, so the signature is checked against the exact bytes sent
     express.raw({ type: () => true, limit: MAX_WEBHOOK_BODY_SIZE }),
     webhookRouteHandler,
     answerBodyTooLarge,
@@ -146,6 +152,53 @@ function isOwnOrigin(origin: string, request: Request): boolean {
   } catch {
     return false;
   }
+}
+
+// At most WEBHOOK_RATE_LIMIT requests per connecting IP a minute, counted in
+// memory; all counts reset together each minute, or if the clock steps back.
+// The first request refused in a minute is logged, not every one.
+function limitRequestRate() {
+  const requestCounts = new Map<string, number>();
+  let windowStart = Date.now();
+  return (request: Request, response: Response, next: NextFunction) => {
+    const now = Date.now();
+    if (now - windowStart >= RATE_LIMIT_WINDOW_MS || now < windowStart) {
+      requestCounts.clear();
+      windowStart = now;
+    }
+    // the socket's address, not request.ip: with `trust proxy` set, that comes
+    // from X-Forwarded-For, which a sender can change on every request
+    const client = request.socket.remoteAddress ?? "";
+    const count = (requestCounts.get(client) ?? 0) + 1;
+    requestCounts.set(client, count);
+    if (count <= WEBHOOK_RATE_LIMIT) {
+      next();
+      return;
+    }
+    if (count === WEBHOOK_RATE_LIMIT + 1) {
+      logRejection(
+        request,
+        429,
+        `over ${WEBHOOK_RATE_LIMIT} requests a minute from one client; the rest this minute aren't logged`,
+      );
+    }
+    response.status(429).json({ error: "Too many webhook requests" });
+  };
+}
+
+// PayPal, the Webhooks Simulator and the CLI all send application/json; any
+// other content type gets a logged 415 before the body is read
+function requireJsonContentType(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  if (request.is("application/json")) {
+    next();
+    return;
+  }
+  logRejection(request, 415, "Content-Type isn't application/json");
+  response.status(415).json({ error: "Webhook body must be application/json" });
 }
 
 // A body over MAX_WEBHOOK_BODY_SIZE gets a logged 413 rather than Express's
