@@ -154,19 +154,21 @@ function isOwnOrigin(origin: string, request: Request): boolean {
   }
 }
 
-// At most WEBHOOK_RATE_LIMIT requests per client IP a minute, counted in
-// memory; all counts reset together each minute. The first request refused in
-// a minute is logged, not every one.
+// At most WEBHOOK_RATE_LIMIT requests per connecting IP a minute, counted in
+// memory; all counts reset together each minute, or if the clock steps back.
+// The first request refused in a minute is logged, not every one.
 function limitRequestRate() {
   const requestCounts = new Map<string, number>();
   let windowStart = Date.now();
   return (request: Request, response: Response, next: NextFunction) => {
     const now = Date.now();
-    if (now - windowStart >= RATE_LIMIT_WINDOW_MS) {
+    if (now - windowStart >= RATE_LIMIT_WINDOW_MS || now < windowStart) {
       requestCounts.clear();
       windowStart = now;
     }
-    const client = request.ip ?? "";
+    // the socket's address, not request.ip: with `trust proxy` set, that comes
+    // from X-Forwarded-For, which a sender can change on every request
+    const client = request.socket.remoteAddress ?? "";
     const count = (requestCounts.get(client) ?? 0) + 1;
     requestCounts.set(client, count);
     if (count <= WEBHOOK_RATE_LIMIT) {

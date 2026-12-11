@@ -28,11 +28,11 @@ export const CERT_FETCH_WINDOW_MS = 60 * 1000;
 // largest webhook body read; PayPal's events are far smaller (see webhookRouter.ts)
 export const MAX_WEBHOOK_BODY_SIZE = "1mb";
 
-// webhook requests per client IP a minute (see webhookRouter.ts). Generous, so
-// real traffic never reaches it: the CLI forwards about 30 events a minute per
-// listen process. Behind a tunnel or a proxy without `trust proxy`, every
-// request has the proxy's IP, so this covers all deliveries together; PayPal
-// retries the ones refused.
+// webhook requests per connecting IP a minute (see webhookRouter.ts), well above
+// real traffic: the CLI forwards about 30 events a minute per listen process.
+// Behind a tunnel or proxy every request has the proxy's IP, so forged
+// requests there can use up the budget and delay real deliveries until they
+// stop; PayPal retries the ones refused.
 export const WEBHOOK_RATE_LIMIT = 120;
 export const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 

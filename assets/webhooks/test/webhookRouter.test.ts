@@ -254,6 +254,17 @@ describe("the webhook route's rate limit", () => {
     assert.deepEqual(await postUnsigned(1), [401]);
   });
 
+  it("starts a new minute if the clock steps back", async () => {
+    setEnv(DEV_ENV);
+    mock.method(console, "warn", () => {});
+    server = await startServer();
+    await postUnsigned(WEBHOOK_RATE_LIMIT + 1);
+
+    mock.timers.setTime(Date.now() - 60 * 60 * 1000);
+
+    assert.deepEqual(await postUnsigned(1), [401]);
+  });
+
   it("doesn't limit the inbox, which every open tab polls", async () => {
     setEnv(DEV_ENV);
     mock.method(console, "warn", () => {});
