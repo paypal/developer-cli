@@ -21,6 +21,7 @@ export async function webhookRouteHandler(
         "Webhook body was already parsed, so its signature can't be verified. Mount the webhook router before express.json() and any other body parser.",
       );
     } else {
+      // only reached when the handler is mounted without the router's express.raw()
       logRejection(request, 401, "no body");
     }
     response
