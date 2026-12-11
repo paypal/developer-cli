@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { get as httpGet } from "node:http";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 
+import { RATE_LIMIT_WINDOW_MS, WEBHOOK_RATE_LIMIT } from "../server/constants.js";
 import { createWebhookRouter } from "../server/webhookRouter.js";
 import {
   DEV_ENV,
@@ -70,11 +71,42 @@ describe("POST {apiBasePath}/webhooks/events", () => {
     assert.equal(error.mock.callCount(), 1);
   });
 
-  it("answers 401 to an unsigned event", async () => {
+  it("answers 401 to an unsigned event, and logs why", async () => {
     setEnv(DEV_ENV);
+    const warn = mock.method(console, "warn", () => {});
     server = await startServer();
     const response = await post(eventBody(), {});
     assert.equal(response.status, 401);
+    assert.deepEqual(warn.mock.calls.map((call) => call.arguments[0]), [
+      "PayPal webhooks: rejected a webhook request with 401, missing signature headers",
+    ]);
+  });
+
+  it("logs a failed signature with its transmission ID, but not the body or signature", async () => {
+    setEnv(DEV_ENV);
+    const warn = mock.method(console, "warn", () => {});
+    server = await startServer();
+    const body = eventBody("WH-EVT-SECRET-BODY");
+    const headers = cliHeaders(body, { secret: "b".repeat(64) });
+
+    const response = await post(body, headers);
+
+    assert.equal(response.status, 401);
+    assert.equal(warn.mock.callCount(), 1);
+    const line = String(warn.mock.calls[0].arguments[0]);
+    assert.equal(
+      line,
+      `PayPal webhooks: rejected a webhook request with 401, signature or transmission time did not verify [${headers["paypal-transmission-id"]}]`,
+    );
+    assert.doesNotMatch(line, /WH-EVT-SECRET-BODY|v1=/);
+  });
+
+  it("drops line breaks from the logged transmission ID", async () => {
+    setEnv(DEV_ENV);
+    const warn = mock.method(console, "warn", () => {});
+    server = await startServer();
+    await post(eventBody(), { "paypal-transmission-id": "abc\u0085FAKE" });
+    assert.match(String(warn.mock.calls[0].arguments[0]), /\[abcFAKE\]$/);
   });
 
   it("refuses the dev path with PAYPAL_DEV=1 and NODE_ENV=production", async () => {
@@ -111,12 +143,17 @@ describe("POST {apiBasePath}/webhooks/events", () => {
     assert.equal(log.mock.callCount(), 1);
   });
 
-  it("answers 400 to a verified body that isn't a webhook event", async () => {
+  it("answers 400 to a verified body that isn't a webhook event, and logs why without the body", async () => {
     setEnv(DEV_ENV);
+    const warn = mock.method(console, "warn", () => {});
     server = await startServer();
     const body = Buffer.from(JSON.stringify({ hello: "world" }));
     const response = await post(body, cliHeaders(body));
     assert.equal(response.status, 400);
+    assert.equal(warn.mock.callCount(), 1);
+    const line = String(warn.mock.calls[0].arguments[0]);
+    assert.match(line, /rejected a webhook request with 400, verified body is not a webhook event/);
+    assert.doesNotMatch(line, /hello|world/);
   });
 
   for (const parser of ["json", "text"] as const) {
@@ -139,6 +176,91 @@ describe("POST {apiBasePath}/webhooks/events", () => {
     const body = eventBody();
     const response = await post(body, cliHeaders(body));
     assert.equal(response.status, 404);
+  });
+});
+
+describe("the webhook route's content type", () => {
+  function postAs(contentType: string | undefined, body: Buffer, headers: Record<string, string>) {
+    assert.ok(server);
+    return httpFetch(server.url, {
+      method: "POST",
+      headers: contentType ? { "content-type": contentType, ...headers } : headers,
+      body: new Uint8Array(body),
+    });
+  }
+
+  for (const [name, contentType] of [
+    ["text/plain", "text/plain"],
+    ["form data", "application/x-www-form-urlencoded"],
+    ["no Content-Type", undefined],
+  ] as const) {
+    it(`answers a correctly signed event sent as ${name} with a logged 415, before verifying it`, async () => {
+      setEnv(DEV_ENV);
+      const warn = mock.method(console, "warn", () => {});
+      const log = mock.method(console, "log", () => {});
+      server = await startServer();
+      const body = eventBody();
+
+      const response = await postAs(contentType, body, cliHeaders(body));
+
+      assert.equal(response.status, 415);
+      assert.deepEqual(await response.json(), { error: "Webhook body must be application/json" });
+      assert.equal(warn.mock.callCount(), 1);
+      assert.match(String(warn.mock.calls[0].arguments[0]), /with 415, Content-Type isn't application\/json/);
+      assert.equal(log.mock.callCount(), 0);
+    });
+  }
+
+  it("accepts application/json with a charset", async () => {
+    setEnv(DEV_ENV);
+    mock.method(console, "log", () => {});
+    server = await startServer();
+    const body = eventBody();
+    const response = await postAs("application/json; charset=utf-8", body, cliHeaders(body));
+    assert.equal(response.status, 200);
+  });
+});
+
+describe("the webhook route's rate limit", () => {
+  async function postUnsigned(times: number): Promise<number[]> {
+    const statuses: number[] = [];
+    for (let index = 0; index < times; index += 1) {
+      statuses.push((await post(eventBody(), {})).status);
+    }
+    return statuses;
+  }
+
+  it(`answers 429 past ${WEBHOOK_RATE_LIMIT} requests a minute, logging only the first refused`, async () => {
+    setEnv(DEV_ENV);
+    const warn = mock.method(console, "warn", () => {});
+    server = await startServer();
+
+    const statuses = await postUnsigned(WEBHOOK_RATE_LIMIT + 2);
+
+    assert.ok(statuses.slice(0, WEBHOOK_RATE_LIMIT).every((status) => status === 401));
+    assert.deepEqual(statuses.slice(WEBHOOK_RATE_LIMIT), [429, 429]);
+    const rateLimitLines = warn.mock.calls.filter((call) => / 429, /.test(String(call.arguments[0])));
+    assert.equal(rateLimitLines.length, 1);
+  });
+
+  it("lets requests through again in the next minute", async () => {
+    setEnv(DEV_ENV);
+    mock.method(console, "warn", () => {});
+    server = await startServer();
+    await postUnsigned(WEBHOOK_RATE_LIMIT + 1);
+
+    mock.timers.tick(RATE_LIMIT_WINDOW_MS);
+
+    assert.deepEqual(await postUnsigned(1), [401]);
+  });
+
+  it("doesn't limit the inbox, which every open tab polls", async () => {
+    setEnv(DEV_ENV);
+    mock.method(console, "warn", () => {});
+    server = await startServer();
+    await postUnsigned(WEBHOOK_RATE_LIMIT + 1);
+    const response = await httpFetch(server.url);
+    assert.equal(response.status, 200);
   });
 });
 

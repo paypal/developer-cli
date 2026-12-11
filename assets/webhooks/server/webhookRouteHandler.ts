@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 
-import { MAX_PROCESSED_EVENT_IDS } from "./constants.js";
+import { HEADERS, MAX_PROCESSED_EVENT_IDS } from "./constants.js";
 import { recordInboxEvent } from "./inboxEvents.js";
 import type { WebhookEvent } from "./types.js";
 import { verifyPayPalWebhook } from "./verifyPayPalWebhook.js";
@@ -20,6 +20,8 @@ export async function webhookRouteHandler(
       console.error(
         "Webhook body was already parsed, so its signature can't be verified. Mount the webhook router before express.json() and any other body parser.",
       );
+    } else {
+      logRejection(request, 401, "no body");
     }
     response
       .status(parsedEarlier ? 500 : 401)
@@ -33,6 +35,13 @@ export async function webhookRouteHandler(
   );
 
   if (!eventFidelity) {
+    logRejection(
+      request,
+      401,
+      hasSignatureHeaders(request)
+        ? "signature or transmission time did not verify"
+        : "missing signature headers",
+    );
     response
       .status(401)
       .json({ error: "Webhook signature verification failed" });
@@ -41,6 +50,7 @@ export async function webhookRouteHandler(
 
   const event = parseWebhookEvent(request.body);
   if (!event) {
+    logRejection(request, 400, "verified body is not a webhook event");
     response
       .status(400)
       .json({ error: "Webhook body must be a webhook event in JSON" });
@@ -60,6 +70,29 @@ export async function webhookRouteHandler(
       `Received verified webhook event (${eventFidelity}): ${forLog(event.event_type)} [${forLog(event.id)}]`,
     );
   }
+}
+
+/**
+ * Logs why a webhook request was refused, with its transmission ID when it has
+ * one. Never logs the body, the signature or any secret.
+ */
+export function logRejection(
+  request: Request,
+  status: number,
+  reason: string,
+): void {
+  const transmissionId = request.get(HEADERS.transmissionId);
+  const id = transmissionId ? ` [${forLog(transmissionId).slice(0, 100)}]` : "";
+  console.warn(`PayPal webhooks: rejected a webhook request with ${status}, ${reason}${id}`);
+}
+
+// the transmission headers, and a PayPal or CLI signature
+function hasSignatureHeaders(request: Request): boolean {
+  return Boolean(
+    request.get(HEADERS.transmissionId) &&
+      request.get(HEADERS.transmissionTime) &&
+      (request.get(HEADERS.transmissionSig) || request.get(HEADERS.cliSignature)),
+  );
 }
 
 // An empty POST leaves the body undefined (or {} with some parsers): nothing
