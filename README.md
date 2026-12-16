@@ -88,6 +88,80 @@ npm run typecheck
 npm test
 ```
 
+## Telemetry
+
+The PayPal Developer CLI (`@paypal/developer-cli`) collects usage data to help us improve it. This section lists every field it can send.
+
+**Turn it off:** set `DO_NOT_TRACK=1`. With it set, the CLI sends no usage telemetry and never creates a device ID. Commands still make the PayPal API requests they need to do their job.
+
+**Never collected:** credentials, tokens, file contents, `.env` values, payloads, full webhook URLs, or stack traces. Fields hold fixed values, yes/no flags, counts, exit codes, versions or random IDs. The one exception is `webhook_domain`, which is taken from a webhook URL you supply and can be your own domain (see [Project ID and webhook domain](#project-id-and-webhook-domain)).
+
+**Persistent IDs:** `device_id` and `project_id` are stored on your machine and reused, so events from different runs on the same machine or project can be linked. Neither is derived from your hardware, account, name or folder path.
+
+**When:** telemetry is on unless `DO_NOT_TRACK=1` is set. The consent prompt is for the [PayPal Developer Agreement](https://www.paypal.com/us/legalhub/paypal/xdeveloper-full) and [Privacy Statement](https://www.paypal.com/us/legalhub/paypal/privacy-full), not for telemetry. Until you accept them (or if you decline), the CLI sends only the two anonymous events under "Before you accept", with no device ID. After you accept, it sends the fields below.
+
+### Common fields
+
+Any command can send these after you accept. Some appear only when relevant (for example `error_code` on a failure).
+
+| Field | What it holds |
+|---|---|
+| `command_name` | The command run, for example `init` or `webhook_create` |
+| `status` | `success`, `failed` or `cancelled` |
+| `error_code` | One of the CLI's fixed error codes (for example `AUTH_REQUIRED`), when a command fails |
+| `lifecycle_stage` | `started`, `completed`, `failed`, `cancelled`, `shown` or `cli_prompt` (an event recording a prompt answer; see the `cli_prompt` field) |
+| `reason` | Why a run was cancelled: `interactive` (Ctrl+C or a cancelled prompt), `force_quit` (a second Ctrl+C), `sighup` or `sigterm`. Not the same as `webhook listen`'s `stop_reason`, which records how a listen session ended normally |
+| `duration_ms` | How long the command took |
+| `cli_prompt`, `cli_prompt_source` | Sent with `lifecycle_stage` `cli_prompt`: which choice was asked (`features`, `sample` or `scope`) and how it was answered (`default`, `flag`, `interactive` or `non_interactive`) |
+| `options_offered` | How many options a prompt offered |
+| `invoked_as` | Whether you typed the command's full name or an alias |
+| `app_name`, `app_version`, `channel` | The CLI's name, version and release channel (`dev`, `alpha`, `beta` or `release`) |
+| `os`, `platform`, `architecture` | Your operating system's display name (`os`, for example `macOS`), Node.js platform ID (`platform`, for example `darwin`) and CPU architecture (`architecture`, for example `arm64`) |
+| `node_version` | Your Node.js version |
+| `ai_agent` | The AI coding agent running the CLI, if any: `amp`, `claude-code`, `codex`, `copilot-cli`, `gemini-cli`, `opencode` or `other` |
+| `device_id` | A random ID created on your machine after you accept, stored and reused on every later run. Not derived from your hardware, account or name |
+| `invocation_id`, `event_id` | Random IDs for one run and one event |
+| `timestamp` | When the event happened |
+| `tool`, `event_category`, `event_schema_version` | Fixed labels: `cli`, `command` or `consent`, and `1` |
+
+### Before you accept
+
+| Event | Fields |
+|---|---|
+| A command was run before acceptance | `app_name`, `app_version`, `channel`, `command_name`, `os`, `invocation_id`, `event_id`, `timestamp`, and the fixed labels above. No device ID |
+| The consent screen | The same fields except `command_name`, plus `consent_stage` (`presented`, `declined` or `accepted`). `device_id` is added only on `accepted` |
+
+### Project ID and webhook domain
+
+| Field | What it holds | Sent by |
+|---|---|---|
+| `project_id` | A random ID for a project, created with the project's `.paypal/config.json` (by `paypal init` or `paypal project connect`). Stored in that file and reused on every run in the project. Not derived from the folder name or path | Project, webhook, events, `init` and `dev` commands |
+| `webhook_domain` | The registrable domain of a webhook URL you supply: the label just before a public suffix such as `.com` or `.io`, plus that suffix. Only the public suffixes on the ICANN list count, so the label you choose on a hosting platform is dropped: `https://abc123.ngrok.io/webhooks` is sent as `ngrok.io`, and `https://myapp.vercel.app/hook` as `vercel.app`. If the URL is on your own domain, that domain is sent: `https://api.example.com/hook` is sent as `example.com`. Never the full URL, any part of the hostname to the left of the registrable domain, port, path or query; nothing for IP addresses or local and internal hostnames (for example `.local` or `.internal`) | `webhook create`, `update`, `get`, `trigger` and `listen` |
+
+### Per command
+
+Each command can also send these. Unless noted, they are yes/no flags, fixed values or counts; `child_exit_code` is an exit code. `paypal update` and `paypal version` send only the common fields.
+
+| Command | Fields |
+|---|---|
+| `init` | `sample_id` (which bundled sample), `sample_type` (`scaffold` or `single-stack`), `forced`, `skipped_sync`, `sync_strategy`, `fetch_failure` (for example `network` or `timeout`), `source_pin` (`bundled` or `published`), `source_sha` (the public sample commit used); counts: `feature_count`, `files_written` |
+| `dev` | `mode` (`run` or `print_secret`), `child_spawn_failed`, `child_exit_code` (your app's numeric exit code) |
+| `project connect` | `credential_source` (`env` or `prompt`), `credentials_stored`, `project_created`, `replaced_existing`, `migrated`, `creds_phase` (`validate_failed` or `store_failed`) |
+| `project show` | `credentials_present`, `token_valid` |
+| `project disconnect` | `credentials_disconnected`, `already_absent` |
+| `webhook create` | `named`, `outcome` (`webhook_created` or `webhook_create_upserted`); count: `event_type_count` |
+| `webhook update` | `url_changed`, `event_types_changed`, `confirmation` (`not_needed`, `flag`, `prompt`, `declined` or `refused`), `outcome`; counts: `added_count`, `removed_count` |
+| `webhook delete` | `confirmed`, `already_absent`, `outcome` |
+| `webhook get` | `managed` (whether the CLI created it) |
+| `webhook list` | counts: `webhook_count`, `managed_count` |
+| `webhook list-types` | `filtered`; counts: `type_count`, `group_count` |
+| `webhook trigger` | `mode` (`local` or `paypal-simulate`), `delivered`, `signed`, `event_fidelity` (how the event was signed, for example `local_mock`), `local_status_class` (`2xx` to `5xx` or `none`), `trigger_signal`, `output_format`, `source_pin` (`bundled` or `published`, which pin named the event template commit), `source_sha` (the public event template commit used) |
+| `webhook listen` | `mode` (`continuous` or `once`), `operation` (`forward` or `observe`), `event_fidelity`, `rate_limited`, `stop_reason` (`ctrl_c`), `output_format`; counts: `event_filter_count`, `events_fetched`, `events_observed`, `events_forwarded`, `duplicates_skipped`, `local_delivery_failures`, `local_delivery_retries`, `poll_count`, `history_page_count`, `rate_limit_backoffs` |
+| `events list` | `events_fetch_succeeded`, `filtered`; count: `event_count` |
+| `skill install` | `scope` (`global` or `project`), `already_installed`, `source_status`, `forced`, `offline`, `sync_strategy`, `source_sha` (the public skills commit used); count: `link_targets` |
+| `skill update` | `scope_flag`, `all_up_to_date`, `fell_back_to_install`, `partial`, `forced`, `offline`, `sync_strategy`, `source_sha`; count: `scopes_updated` |
+| `help` | `help_level` (`root` or `command`), `output_format` |
+
 ## Submit Issues & Feedback
 
 To report a bug or request a feature for the PayPal Developer CLI:
