@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: PayPal Developer documentation
+    url: https://developer.paypal.com/docs/
+    about: Guides and API reference for PayPal integrations
+  - name: PayPal Developer support
+    url: https://developer.paypal.com/support/
+    about: Questions about your integration or account that aren't a bug in the CLI

@@ -88,6 +88,13 @@ npm run typecheck
 npm test
 ```
 
-## Support
+## Submit Issues & Feedback
 
-Report bugs and request features on the [Issues](../../issues) tab, using the issue templates. This repository is not accepting pull requests at this time.
+To report a bug or request a feature for the PayPal Developer CLI:
+
+* Go to [**New issue**](../../issues/new/choose) and choose **Bug Report** or **Feature Request**.
+* Fill in the form. For a bug, include the exact command and flags you ran and the output of `paypal version`.
+* Remove client secrets, access tokens and webhook URL query strings from anything you paste.
+* Select **Submit new issue**.
+
+This repository is not accepting pull requests at this time.

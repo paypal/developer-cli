@@ -1,6 +1,6 @@
 name: Feature Request - PayPal Developer CLI
 description: Suggest a new feature or improvement for the PayPal Developer CLI
-labels: ["improvement"]
+labels: ["feature", "needs-triage"]
 body:
   - type: markdown
     attributes:
@@ -11,7 +11,7 @@ body:
     id: problem
     attributes:
       label: What problem does this solve?
-      description: Describe the use case or pain point
+      description: Describe the use case or pain point, for example a task you do by hand today that a command could do
     validations:
       required: true
 
@@ -19,7 +19,7 @@ body:
     id: solution
     attributes:
       label: Describe your ideal solution
-      description: How would you like this to work?
+      description: How would you like this to work? For example, a new command or flag, and the output you'd expect
     validations:
       required: true
 
@@ -27,6 +27,6 @@ body:
     id: alternatives
     attributes:
       label: Alternatives you've considered
-      description: What workarounds are you using today? (optional)
+      description: What workarounds or scripts are you using today? (optional)
     validations:
       required: false
