@@ -72,7 +72,7 @@ Each verified event is logged with how it was signed (`EventFidelity` in `types.
 
 ### The inbox (dev mode)
 
-The inbox shows the last 25 events received while the app runs. Its API (`GET`/`DELETE` on the webhook route) exists only in dev mode and answers 403 to other websites' pages, even under an app-wide `cors()`. It also answers 403 unless the request's `Host` is `localhost`, `127.0.0.1` or `[::1]` (any port), so a DNS-rebinding page can't read it; open the app at one of those, not through a LAN IP, `host.docker.internal` or a tunnel hostname. Webhook delivery isn't affected.
+The inbox shows the last 25 sandbox and test events received while the app runs; a live event PayPal signs for `PAYPAL_WEBHOOK_ID` is acknowledged and logged but never shown. Its API (`GET`/`DELETE` on the webhook route) exists only in dev mode and answers 403 to other websites' pages, even under an app-wide `cors()`. It also answers 403 unless the request's `Host` is `localhost`, `127.0.0.1` or `[::1]` (any port), so a DNS-rebinding page can't read it; open the app at one of those, not through a LAN IP, `host.docker.internal` or a tunnel hostname. Webhook delivery isn't affected.
 
 ### With `paypal init`
 

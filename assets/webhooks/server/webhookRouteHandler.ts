@@ -2,8 +2,16 @@ import type { Request, Response } from "express";
 
 import { HEADERS, MAX_PROCESSED_EVENT_IDS } from "./constants.js";
 import { recordInboxEvent } from "./inboxEvents.js";
-import type { WebhookEvent } from "./types.js";
+import type { EventFidelity, WebhookEvent } from "./types.js";
 import { verifyPayPalWebhook } from "./verifyPayPalWebhook.js";
+
+// The inbox holds sandbox and test events only. A live event PayPal signed for
+// PAYPAL_WEBHOOK_ID is still acknowledged and logged, but never shown there.
+const INBOX_FIDELITIES: ReadonlySet<EventFidelity> = new Set([
+  "paypal_sandbox_signed",
+  "paypal_simulator_signed",
+  "local_mock",
+]);
 
 // Recent event IDs, to log each event once. In memory: lost on restart and not
 // shared between instances; production should record IDs in its database.
@@ -64,7 +72,9 @@ export async function webhookRouteHandler(
 
   // the inbox dedupes by what it's showing, so a redelivery reappears after
   // Clear all; the log dedupes by every recent ID
-  recordInboxEvent(event);
+  if (INBOX_FIDELITIES.has(eventFidelity)) {
+    recordInboxEvent(event);
+  }
 
   if (recordEvent(event.id)) {
     console.log(
