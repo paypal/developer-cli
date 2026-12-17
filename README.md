@@ -11,6 +11,7 @@ and install PayPal skills for AI coding agents.
 
 - [Telemetry](#telemetry)
 - [Webhook assets](#webhook-assets)
+- [Features offered by `paypal init`](#features-offered-by-paypal-init)
 - [Submit issues & feedback](#submit-issues--feedback)
 
 ## Telemetry
@@ -114,6 +115,30 @@ Each command can also send these. `paypal update` and `paypal version` send only
 This repository also hosts the webhook handler and dev-mode inbox that `paypal init` adds to the
 projects it scaffolds. Any Express app can use them without the CLI. See
 [`assets/webhooks/README.md`](assets/webhooks/README.md).
+
+## Features offered by `paypal init`
+
+[`assets/init-features.json`](assets/init-features.json) lists the v6 Web SDK sample features
+that `paypal init` offers. A feature is offered only when its key is in this list and the
+[v6 sample](https://github.com/paypal-examples/v6-web-sdk-sample-integration) provides it at the
+pinned commit. The picker, `--features` and `paypal init --list` all follow this list.
+
+```json
+{ "schemaVersion": 1, "features": ["paypal-payments"] }
+```
+
+- **What qualifies:** the sample renders and completes a payment with sandbox credentials alone.
+  That means no domain registration, account eligibility or extra setup.
+- **Keys:** use the key `paypal init` uses for the feature. That is the v6 sample's folder path
+  under `client/components/` in kebab case, with `/` replaced by `-` (for example
+  `venmoPayments/oneTimePayment` is `venmo-payments-one-time-payment`). The exception is
+  `paypal-payments` (`paypalPayments/oneTimePayment`).
+- **Format:** `schemaVersion` must be `1`. `features` holds lowercase kebab-case keys, at most
+  500, and the file may be at most 64 KiB. If the file is missing or invalid, the CLI offers no
+  features.
+- **Rollout:** the CLI reads this file at the commit that `scaffold-sources-pin.json` names in
+  `assets.sha` (or, when that pin can't be used, the pin the CLI ships with). A change reaches
+  users only after that pin moves to a commit that contains it.
 
 ## Submit Issues & Feedback
 
