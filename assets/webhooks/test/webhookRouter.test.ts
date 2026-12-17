@@ -7,6 +7,7 @@ import { createWebhookRouter } from "../server/webhookRouter.js";
 import {
   DEV_ENV,
   DEV_SECRET,
+  SIMULATOR_WEBHOOK_ID,
   WEBHOOK_ID,
   certUrl,
   cliHeaders,
@@ -298,14 +299,21 @@ describe("the inbox's event list", () => {
     server = await startServer();
     const live = eventBody("WH-EVT-LIVE");
     const sandbox = eventBody("WH-EVT-SANDBOX");
+    const simulator = eventBody("WH-EVT-SIMULATOR");
 
     const liveResponse = await post(live, paypalHeaders(live, { certUrl: certUrl("api.paypal.com") }));
     await post(sandbox, paypalHeaders(sandbox));
+    const simulatorResponse = await post(
+      simulator,
+      paypalHeaders(simulator, { webhookId: SIMULATOR_WEBHOOK_ID }),
+    );
 
     assert.equal(liveResponse.status, 200);
+    assert.equal(simulatorResponse.status, 200);
     const { entries } = (await (await httpFetch(server.url)).json()) as { entries: { id: string }[] };
     const ids = entries.map(({ id }) => id);
     assert.ok(ids.includes("WH-EVT-SANDBOX"));
+    assert.ok(ids.includes("WH-EVT-SIMULATOR"));
     assert.ok(!ids.includes("WH-EVT-LIVE"));
   });
 
