@@ -9,39 +9,9 @@ and install PayPal skills for AI coding agents.
 > [!NOTE]
 > The PayPal Developer CLI is not yet publicly available.
 
-- [Quick start](#quick-start)
 - [Telemetry](#telemetry)
 - [Webhook assets](#webhook-assets)
 - [Submit issues & feedback](#submit-issues--feedback)
-
-## Quick start
-
-```bash
-paypal init                  # Scaffold the v6 Web SDK sample into ./paypal/v6-web-sdk/
-cd paypal/v6-web-sdk
-npm install
-cp .env.example .env         # Set PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET
-paypal project connect       # Store the same sandbox credentials in the macOS Keychain
-paypal dev -- npm start      # Run the sample at http://localhost:8080
-```
-
-In a second terminal, send a signed test event to the sample's webhook handler. Run it from the
-same `paypal/v6-web-sdk` folder: the CLI signs the event with that project's development secret,
-so from another folder the sample can't verify the signature.
-
-```bash
-cd paypal/v6-web-sdk         # from the folder you ran paypal init in
-paypal webhook trigger PAYMENT.CAPTURE.COMPLETED --mode local \
-  --forward-to http://localhost:8080/paypal-api/webhooks/events
-```
-
-Run `paypal help` or `paypal <command> --help` for every command and flag. The project, webhook,
-events and dev commands use the PayPal **sandbox** only.
-
-On first use the CLI asks you to accept the
-[PayPal Developer Agreement](https://www.paypal.com/us/legalhub/paypal/xdeveloper-full) and
-[Privacy Statement](https://www.paypal.com/us/legalhub/paypal/privacy-full). It collects usage
-telemetry; see [Telemetry](#telemetry) for every field, and set `DO_NOT_TRACK=1` to turn it off.
 
 ## Telemetry
 
@@ -49,7 +19,9 @@ The CLI collects usage data to help us improve it. This section lists every fiel
 
 - **Turn it off:** set `DO_NOT_TRACK=1`. The CLI then sends no usage telemetry and never creates a
   device ID. Commands still make the PayPal API requests they need.
-- **On by default:** the first-run prompt is for the Developer Agreement and Privacy Statement, not
+- **On by default:** the first-run prompt is for the
+  [PayPal Developer Agreement](https://www.paypal.com/us/legalhub/paypal/xdeveloper-full) and
+  [Privacy Statement](https://www.paypal.com/us/legalhub/paypal/privacy-full), not
   for telemetry. Until you accept them, or if you decline, the CLI sends only the two anonymous
   events in [Before you accept](#before-you-accept), with no device ID. After you accept, it sends
   the fields below.
