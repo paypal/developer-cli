@@ -8,6 +8,7 @@ import {
   DEV_ENV,
   DEV_SECRET,
   WEBHOOK_ID,
+  certUrl,
   cliHeaders,
   eventBody,
   httpFetch,
@@ -288,6 +289,24 @@ describe("the inbox's event list", () => {
     assert.equal(response.status, 200);
     const { entries } = (await response.json()) as { entries: { id: string }[] };
     assert.ok(entries.some(({ id }) => id === "WH-EVT-INBOX"));
+  });
+
+  it("leaves out a live event PayPal signed for PAYPAL_WEBHOOK_ID, but still acknowledges it", async () => {
+    setEnv({ ...DEV_ENV, PAYPAL_WEBHOOK_ID: WEBHOOK_ID });
+    mockCertFetch();
+    mock.method(console, "log", () => {});
+    server = await startServer();
+    const live = eventBody("WH-EVT-LIVE");
+    const sandbox = eventBody("WH-EVT-SANDBOX");
+
+    const liveResponse = await post(live, paypalHeaders(live, { certUrl: certUrl("api.paypal.com") }));
+    await post(sandbox, paypalHeaders(sandbox));
+
+    assert.equal(liveResponse.status, 200);
+    const { entries } = (await (await httpFetch(server.url)).json()) as { entries: { id: string }[] };
+    const ids = entries.map(({ id }) => id);
+    assert.ok(ids.includes("WH-EVT-SANDBOX"));
+    assert.ok(!ids.includes("WH-EVT-LIVE"));
   });
 
   for (const [name, headers] of [
