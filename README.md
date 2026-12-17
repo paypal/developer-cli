@@ -8,6 +8,7 @@ and install PayPal skills for AI coding agents.
 
 - [Requirements](#requirements)
 - [Install](#install) · [Verify](#verify) · [Update](#update) · [Uninstall](#uninstall)
+- [Quick start](#quick-start)
 - [Telemetry](#telemetry)
 - [Webhook assets](#webhook-assets)
 - [Submit issues & feedback](#submit-issues--feedback)
@@ -87,6 +88,35 @@ remove the sandbox credentials and signing secret it stored in the macOS Keychai
 
 Optionally remove cached samples, skills, settings and versions installed by `paypal update`:
 `rm -rf ~/.paypal`.
+
+## Quick start
+
+```bash
+paypal init                  # Scaffold the v6 Web SDK sample into ./paypal/v6-web-sdk/
+cd paypal/v6-web-sdk
+npm install
+cp .env.example .env         # Set PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET
+paypal project connect       # Store the same sandbox credentials in the macOS Keychain
+paypal dev -- npm start      # Run the sample at http://localhost:8080
+```
+
+In a second terminal, send a signed test event to the sample's webhook handler. Run it from inside
+the same project, for example the sample folder: the CLI signs the event with that project's
+development secret, and from outside the project it sends the event unsigned, which the sample rejects.
+
+```bash
+cd paypal/v6-web-sdk         # from the folder you ran paypal init in
+paypal webhook trigger PAYMENT.CAPTURE.COMPLETED --mode local \
+  --forward-to http://localhost:8080/paypal-api/webhooks/events
+```
+
+Run `paypal help` or `paypal <command> --help` for every command and flag. The project, webhook,
+events and dev commands use the PayPal **sandbox** only.
+
+On first use the CLI asks you to accept the
+[PayPal Developer Agreement](https://www.paypal.com/us/legalhub/paypal/xdeveloper-full) and
+[Privacy Statement](https://www.paypal.com/us/legalhub/paypal/privacy-full). It collects usage
+telemetry; see [Telemetry](#telemetry) for every field, and set `DO_NOT_TRACK=1` to turn it off.
 
 ## Telemetry
 
