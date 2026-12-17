@@ -16,7 +16,7 @@ and install PayPal skills for AI coding agents.
 ## Requirements
 
 - macOS on Apple Silicon (`arm64`) or Intel (`x64`)
-- Node.js 20.19.0 or later for the npm install. The Homebrew build includes Node.js.
+- Node.js 20.x from 20.19, or 22.12 and later
 
 ## Install
 
@@ -50,14 +50,19 @@ The `realpath` output tells you the channel:
 | Path contains | Channel |
 |---|---|
 | `/Cellar/developer-cli/` | Homebrew |
-| `/node_modules/@paypal/developer-cli/` or `~/.paypal/versions/` | npm |
+| `/node_modules/@paypal/developer-cli/` | npm |
+| `~/.paypal/shim/`, or `bin/paypal` under your npm prefix | npm, after `paypal update` |
 
-To check that the download wasn't tampered with:
+Each channel checks downloads for you:
 
 | Channel | Check |
 |---|---|
-| Homebrew | Automatic: Homebrew checks the formula's SHA-256 on every install and upgrade. |
-| npm | Run `npm audit signatures` in a project that depends on the CLI to check the registry signature. |
+| Homebrew | Homebrew checks the formula's SHA-256 on every install and upgrade. |
+| npm | npm checks each download against the integrity checksum your registry published. `paypal update` makes the same check before switching versions. It stops if they don't match or the registry published none, and warns when only a weaker SHA-1 checksum is available. |
+
+These checks catch a corrupted or altered download; they don't prove who published the package.
+The CLI is published only as `@paypal/developer-cli`, so check that exact name and the `@paypal`
+scope before you install.
 
 ## Update
 
@@ -68,11 +73,13 @@ paypal version --check-update
 | Installed with | Update with |
 |---|---|
 | Homebrew | `brew update && brew upgrade paypal/tools/developer-cli` |
-| npm, global | `paypal update` or `npm install -g @paypal/developer-cli@latest` |
+| npm, global | `paypal update` |
 | npm, project dependency | `paypal update` or `npm install @paypal/developer-cli@latest` |
 | npx | `npx @paypal/developer-cli@latest` always fetches the latest |
 
 `paypal update` updates npm installs only. For other channels it prints the command to use instead.
+After it runs once on a global install, `paypal` runs from `~/.paypal`, so
+`npm install -g @paypal/developer-cli@latest` no longer changes the version you run.
 Preview with `paypal update --dry-run`. Never run it with `sudo`; it refuses to run as root.
 Run `paypal version` afterwards to confirm the new version.
 
@@ -86,8 +93,16 @@ remove the sandbox credentials and signing secret it stored in the macOS Keychai
 | Homebrew | `brew uninstall developer-cli` |
 | npm | `npm uninstall -g @paypal/developer-cli` |
 
-Optionally remove cached samples, skills, settings and versions installed by `paypal update`:
-`rm -rf ~/.paypal`.
+If you ran `paypal update` on a global npm install, the CLI it installed still runs after
+`npm uninstall -g`. Remove it too:
+
+1. Delete its versions and launcher: `rm -rf ~/.paypal/versions ~/.paypal/current ~/.paypal/shim`
+2. In your shell profile (for example `~/.zshrc` or `~/.bash_profile`), delete the lines from
+   `# >>> paypal cli (managed launcher) >>>` to `# <<< paypal cli (managed launcher) <<<`, then
+   open a new terminal.
+
+Optionally, remove cached samples, skills and settings with `rm -rf ~/.paypal`. PayPal skills
+installed with `paypal skill install` stop working once it's gone.
 
 ## Quick start
 
