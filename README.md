@@ -25,9 +25,12 @@ paypal project connect       # Store the same sandbox credentials in the macOS K
 paypal dev -- npm start      # Run the sample at http://localhost:8080
 ```
 
-In a second terminal, send a signed test event to the sample's webhook handler:
+In a second terminal, send a signed test event to the sample's webhook handler. Run it from the
+same `paypal/v6-web-sdk` folder: the CLI signs the event with that project's development secret,
+so from another folder the sample can't verify the signature.
 
 ```bash
+cd paypal/v6-web-sdk         # from the folder you ran paypal init in
 paypal webhook trigger PAYMENT.CAPTURE.COMPLETED --mode local \
   --forward-to http://localhost:8080/paypal-api/webhooks/events
 ```
