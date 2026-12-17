@@ -15,7 +15,7 @@ and install PayPal skills for AI coding agents.
 ## Requirements
 
 - macOS on Apple Silicon (`arm64`) or Intel (`x64`)
-- Node.js 20.19.0 or later for the npm install. The Homebrew and GitHub Releases builds include Node.js.
+- Node.js 20.19.0 or later for the npm install. The Homebrew build includes Node.js.
 
 ## Install
 
@@ -36,34 +36,6 @@ npm install -g @paypal/developer-cli
 
 To run it once without installing: `npx @paypal/developer-cli@latest --help`.
 
-### GitHub Releases
-
-Each [release](https://github.com/paypal/developer-cli/releases/latest) has a tarball per Mac
-architecture:
-
-| Mac | Asset |
-|---|---|
-| Apple Silicon | `paypal-v<version>-darwin-arm64.tar.gz` |
-| Intel | `paypal-v<version>-darwin-x64.tar.gz` |
-
-Download and install into `~/.local`:
-
-```bash
-VERSION=<version>                         # e.g. 1.2.0, no leading v
-ARCH=$(uname -m | sed 's/x86_64/x64/')
-FILE="paypal-v${VERSION}-darwin-${ARCH}.tar.gz"
-BASE="https://github.com/paypal/developer-cli/releases/download/v${VERSION}"
-
-curl -fLO "$BASE/$FILE"
-mkdir -p ~/.local/share ~/.local/bin
-rm -rf ~/.local/share/paypal
-tar -xzf "$FILE" -C ~/.local/share                     # unpacks to ~/.local/share/paypal
-ln -sf ~/.local/share/paypal/bin/paypal ~/.local/bin/paypal
-```
-
-If `~/.local/bin` isn't on your `PATH`, add it (zsh):
-`echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`, then open a new terminal.
-
 ## Verify
 
 ```bash
@@ -78,7 +50,6 @@ The `realpath` output tells you the channel:
 |---|---|
 | `/Cellar/developer-cli/` | Homebrew |
 | `/node_modules/@paypal/developer-cli/` or `~/.paypal/versions/` | npm |
-| `~/.local/share/paypal/` | GitHub Releases |
 
 To check that the download wasn't tampered with:
 
@@ -86,7 +57,6 @@ To check that the download wasn't tampered with:
 |---|---|
 | Homebrew | Automatic: Homebrew checks the formula's SHA-256 on every install and upgrade. |
 | npm | Run `npm audit signatures` in a project that depends on the CLI to check the registry signature. |
-| GitHub Releases | Each release also has a `sha256sums.txt`. In the folder and terminal you ran the install in, run `curl -fLO "$BASE/sha256sums.txt" && shasum -a 256 -c --ignore-missing sha256sums.txt`. It must print `<file>: OK`. If it prints `FAILED`, delete the download and the install. |
 
 ## Update
 
@@ -100,7 +70,6 @@ paypal version --check-update
 | npm, global | `paypal update` or `npm install -g @paypal/developer-cli@latest` |
 | npm, project dependency | `paypal update` or `npm install @paypal/developer-cli@latest` |
 | npx | `npx @paypal/developer-cli@latest` always fetches the latest |
-| GitHub Releases | Repeat the [GitHub Releases install](#github-releases) with the new version |
 
 `paypal update` updates npm installs only. For other channels it prints the command to use instead.
 Preview with `paypal update --dry-run`. Never run it with `sudo`; it refuses to run as root.
@@ -115,7 +84,6 @@ remove the sandbox credentials and signing secret it stored in the macOS Keychai
 |---|---|
 | Homebrew | `brew uninstall developer-cli` |
 | npm | `npm uninstall -g @paypal/developer-cli` |
-| GitHub Releases | `rm -rf ~/.local/share/paypal ~/.local/bin/paypal` |
 
 Optionally remove cached samples, skills, settings and versions installed by `paypal update`:
 `rm -rf ~/.paypal`.
