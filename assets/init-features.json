@@ -1,6 +1,11 @@
 {
     "schemaVersion": 1,
     "features": [
-        "paypal-payments"
+        "paypal-payments",
+        "card-fields-one-time-payment",
+        "paypal-payments-one-time-payment-with-vault",
+        "paypal-payments-saved-payment-methods",
+        "local-payment-methods-bancontact-payments",
+        "local-payment-methods-multibanco-payments"
     ]
 }
