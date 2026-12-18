@@ -127,8 +127,9 @@ pinned commit. The picker, `--features` and `paypal init --list` all follow this
 { "schemaVersion": 1, "features": ["paypal-payments"] }
 ```
 
-- **What qualifies:** the sample renders and completes a payment with sandbox credentials alone.
-  That means no domain registration, account eligibility or extra setup.
+- **What qualifies:** the feature has been reviewed for the pinned v6 sample and included in the
+  curated list. Availability and sandbox testing may depend on merchant eligibility, account
+  configuration, supported currency and feature-specific test data.
 - **Keys:** use the key `paypal init` uses for the feature. That is the v6 sample's folder path
   under `client/components/` in kebab case, with `/` replaced by `-` (for example
   `venmoPayments/oneTimePayment` is `venmo-payments-one-time-payment`). The exception is
@@ -138,7 +139,9 @@ pinned commit. The picker, `--features` and `paypal init --list` all follow this
   features.
 - **Rollout:** the CLI reads this file at the commit that `scaffold-sources-pin.json` names in
   `assets.sha` (or, when that pin can't be used, the pin the CLI ships with). A change reaches
-  users only after that pin moves to a commit that contains it.
+  users only after that pin moves to a commit that contains it. Moving the pin makes the new list
+  available but doesn't refresh a list already cached: `paypal init --list` reads the cached copy
+  until a `paypal init` downloads the newer one.
 
 ## Submit Issues & Feedback
 
