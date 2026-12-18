@@ -119,29 +119,13 @@ projects it scaffolds. Any Express app can use them without the CLI. See
 ## Features offered by `paypal init`
 
 [`assets/init-features.json`](assets/init-features.json) lists the v6 Web SDK sample features
-that `paypal init` offers. A feature is offered only when its key is in this list and the
-[v6 sample](https://github.com/paypal-examples/v6-web-sdk-sample-integration) provides it at the
-pinned commit. The picker, `--features` and `paypal init --list` all follow this list.
+that `paypal init` offers. A feature is offered only when it is in this list and the
+[v6 sample](https://github.com/paypal-examples/v6-web-sdk-sample-integration) provides it.
+Run `paypal init --list --sample v6-web-sdk` to see the current set.
 
-```json
-{ "schemaVersion": 1, "features": ["paypal-payments"] }
-```
-
-- **What qualifies:** the feature has been reviewed for the pinned v6 sample and included in the
-  curated list. Availability and sandbox testing may depend on merchant eligibility, account
-  configuration, supported currency and feature-specific test data.
-- **Keys:** use the key `paypal init` uses for the feature. That is the v6 sample's folder path
-  under `client/components/` in kebab case, with `/` replaced by `-` (for example
-  `venmoPayments/oneTimePayment` is `venmo-payments-one-time-payment`). The exception is
-  `paypal-payments` (`paypalPayments/oneTimePayment`).
-- **Format:** `schemaVersion` must be `1`. `features` holds lowercase kebab-case keys, at most
-  500, and the file may be at most 64 KiB. If the file is missing or invalid, the CLI offers no
-  features.
-- **Rollout:** the CLI reads this file at the commit that `scaffold-sources-pin.json` names in
-  `assets.sha` (or, when that pin can't be used, the pin the CLI ships with). A change reaches
-  users only after that pin moves to a commit that contains it. Moving the pin makes the new list
-  available but doesn't refresh a list already cached: `paypal init --list` reads the cached copy
-  until a `paypal init` downloads the newer one.
+Each listed feature has been reviewed for the v6 sample and included in the curated list.
+Availability and sandbox testing may depend on merchant eligibility, account configuration,
+supported currency and feature-specific test data.
 
 ## Submit Issues & Feedback
 
