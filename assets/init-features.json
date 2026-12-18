@@ -1,0 +1,14 @@
+{
+    "schemaVersion": 1,
+    "features": [
+        "paypal-payments",
+        "paypal-payments-one-time-payment-with-vault",
+        "card-fields-one-time-payment",
+        "local-payment-methods-bancontact-payments",
+        "local-payment-methods-eps-payments",
+        "local-payment-methods-multibanco-payments",
+        "local-payment-methods-p24payments",
+        "local-payment-methods-sepa-payments",
+        "local-payment-methods-trustly-payments"
+    ]
+}

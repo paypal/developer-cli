@@ -11,6 +11,7 @@ and install PayPal skills for AI coding agents.
 
 - [Telemetry](#telemetry)
 - [Webhook assets](#webhook-assets)
+- [Features offered by `paypal init`](#features-offered-by-paypal-init)
 - [Submit issues & feedback](#submit-issues--feedback)
 
 ## Telemetry
@@ -114,6 +115,17 @@ Each command can also send these. `paypal update` and `paypal version` send only
 This repository also hosts the webhook handler and dev-mode inbox that `paypal init` adds to the
 projects it scaffolds. Any Express app can use them without the CLI. See
 [`assets/webhooks/README.md`](assets/webhooks/README.md).
+
+## Features offered by `paypal init`
+
+[`assets/init-features.json`](assets/init-features.json) lists the v6 Web SDK sample features
+that `paypal init` offers. A feature is offered only when it is in this list and the
+[v6 sample](https://github.com/paypal-examples/v6-web-sdk-sample-integration) provides it.
+Run `paypal init --list --sample v6-web-sdk` to see the current set.
+
+Each listed feature has been reviewed for the v6 sample and included in the curated list.
+Availability and sandbox testing may depend on merchant eligibility, account configuration,
+supported currency and feature-specific test data.
 
 ## Submit Issues & Feedback
 
