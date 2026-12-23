@@ -17,6 +17,7 @@ and install PayPal skills for AI coding agents.
 
 - macOS on Apple Silicon (`arm64`) or Intel (`x64`)
 - Node.js 20.x from 20.19, or 22.12 and later
+- git. Install it with `xcode-select --install` or from [git-scm.com](https://git-scm.com/download/mac).
 
 ## Install
 
