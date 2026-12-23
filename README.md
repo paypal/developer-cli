@@ -20,8 +20,9 @@ and install PayPal skills for AI coding agents.
 
 ## Install
 
-Pick one channel. Installing from more than one puts several `paypal` executables on your `PATH`;
-[Verify](#verify) shows which one runs.
+Install with Homebrew or npm, not both. Each installs its own `paypal` command, and if you have
+two, your shell runs only one of them, so updating the other has no effect. [Verify](#verify)
+shows which one runs.
 
 ### Homebrew
 
@@ -36,6 +37,8 @@ npm install -g @paypal/developer-cli
 ```
 
 To run it once without installing: `npx @paypal/developer-cli@latest --help`.
+
+Or add it to one project: `npm install -D @paypal/developer-cli`, then run `npx paypal`.
 
 ## Verify
 
@@ -60,7 +63,7 @@ Each channel checks downloads for you:
 | Homebrew | Homebrew checks the formula's SHA-256 on every install and upgrade. |
 | npm | npm checks each download against the integrity checksum your registry published. `paypal update` makes the same check before switching versions. It stops if they don't match or the registry published none, and warns when only a weaker SHA-1 checksum is available. |
 
-These checks catch a corrupted or altered download; they don't prove who published the package.
+These checks catch a corrupted or altered download, but they don't prove who published the package.
 The CLI is published only as `@paypal/developer-cli`, so check that exact name and the `@paypal`
 scope before you install.
 
@@ -80,13 +83,17 @@ paypal version --check-update
 `paypal update` updates npm installs only. For other channels it prints the command to use instead.
 After it runs once on a global install, `paypal` runs from `~/.paypal`, so
 `npm install -g @paypal/developer-cli@latest` no longer changes the version you run.
-Preview with `paypal update --dry-run`. Never run it with `sudo`; it refuses to run as root.
+Preview with `paypal update --dry-run`. Never run it with `sudo`. It refuses to run as root.
+If `npm install -g` needs `sudo` on your machine, `paypal update` can't write to the npm folder.
+Switch to a user-owned Node.js install (for example nvm) first.
 Run `paypal version` afterwards to confirm the new version.
 
 ## Uninstall
 
 First run `paypal project disconnect` in each connected project. Uninstalling the CLI doesn't
-remove the sandbox credentials and signing secret it stored in the macOS Keychain.
+remove the sandbox credentials and signing secret it stored in the macOS Keychain. If you've lost
+track of your projects, open Keychain Access and delete the items whose service is
+`com.paypal.developer-cli.sandbox-credentials.v1` or `com.paypal.developer-cli.webhook-dev-secret.v1`.
 
 | Installed with | Remove with |
 |---|---|
@@ -96,22 +103,35 @@ remove the sandbox credentials and signing secret it stored in the macOS Keychai
 If you ran `paypal update` on a global npm install, the CLI it installed still runs after
 `npm uninstall -g`. Remove it too:
 
-1. Delete its versions and launcher: `rm -rf ~/.paypal/versions ~/.paypal/current ~/.paypal/shim`
-2. In your shell profile (for example `~/.zshrc` or `~/.bash_profile`), delete the lines from
-   `# >>> paypal cli (managed launcher) >>>` to `# <<< paypal cli (managed launcher) <<<`, then
-   open a new terminal.
+1. Delete its versions and launchers:
 
-Optionally, remove cached samples, skills and settings with `rm -rf ~/.paypal`. PayPal skills
-installed with `paypal skill install` stop working once it's gone.
+   ```bash
+   rm -rf ~/.paypal/versions ~/.paypal/current ~/.paypal/shim
+   rm -f "$(npm prefix -g)/bin/paypal"
+   ```
+
+2. In your shell profile (`~/.zshrc`, `~/.bash_profile` or `~/.config/fish/config.fish`), delete
+   the lines from `# >>> paypal cli (managed launcher) >>>` to
+   `# <<< paypal cli (managed launcher) <<<`, then open a new terminal.
+
+Optionally, remove cached samples, skills and settings with `rm -rf ~/.paypal`, then remove the
+links to PayPal skills that `paypal skill install` created in `~/.claude/skills` and
+`~/.agents/skills`, since they stop working once `~/.paypal` is gone.
 
 ## Quick start
+
+On first use the CLI asks you to accept the
+[PayPal Developer Agreement](https://www.paypal.com/us/legalhub/paypal/xdeveloper-full) and
+[Privacy Statement](https://www.paypal.com/us/legalhub/paypal/privacy-full). In CI or other
+scripts, set `PAYPAL_DEVELOPER_CLI_AGREE_TO_TERMS=1` to accept without a prompt. The CLI collects
+usage telemetry. [Telemetry](#telemetry) lists every field, and `DO_NOT_TRACK=1` turns it off.
 
 ```bash
 paypal init                  # Scaffold the v6 Web SDK sample into ./paypal/v6-web-sdk/
 cd paypal/v6-web-sdk
 npm install
 cp .env.example .env         # Set PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET
-paypal project connect       # Store the same sandbox credentials in the macOS Keychain
+paypal project connect       # Prompts for the same credentials (it doesn't read .env) and stores them in the macOS Keychain
 paypal dev -- npm start      # Run the sample at http://localhost:8080
 ```
 
@@ -127,11 +147,6 @@ paypal webhook trigger PAYMENT.CAPTURE.COMPLETED --mode local \
 
 Run `paypal help` or `paypal <command> --help` for every command and flag. The project, webhook,
 events and dev commands use the PayPal **sandbox** only.
-
-On first use the CLI asks you to accept the
-[PayPal Developer Agreement](https://www.paypal.com/us/legalhub/paypal/xdeveloper-full) and
-[Privacy Statement](https://www.paypal.com/us/legalhub/paypal/privacy-full). It collects usage
-telemetry; see [Telemetry](#telemetry) for every field, and set `DO_NOT_TRACK=1` to turn it off.
 
 ## Telemetry
 
@@ -176,7 +191,7 @@ on a failure.
 | `device_id` | A random ID created after you accept and reused on every later run |
 | `invocation_id`, `event_id` | Random IDs for one run and one event |
 | `timestamp` | When the event happened |
-| `tool`, `event_category`, `event_schema_version` | Fixed labels: `cli`; `command` or `consent`; `1` |
+| `tool`, `event_category`, `event_schema_version` | Fixed labels: `tool` is `cli`, `event_category` is `command` or `consent`, and `event_schema_version` is `1` |
 
 ### Before you accept
 
