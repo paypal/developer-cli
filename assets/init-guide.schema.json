@@ -1,0 +1,118 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://github.com/paypal/developer-cli/blob/main/assets/init-guide.schema.json",
+    "title": "paypal init first-run guide",
+    "description": "assets/init-guide.json: the wording, test data and troubleshooting that `paypal init` prints and writes to client/index.html. Unknown fields are ignored by the CLI. Strings are plain text with **bold**, `code` and [text](https://host/path) links; only links to developer.paypal.com, www.paypal.com, sandbox.paypal.com, www.sandbox.paypal.com and localhost are kept. {{STEP:id}}, {{DIR}}, {{PORT}} and {{COUNT}} are filled in by the CLI.",
+    "type": "object",
+    "required": ["schemaVersion"],
+    "properties": {
+        "schemaVersion": { "const": 1 },
+        "logins": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/login" } },
+        "capabilities": {
+            "type": "object",
+            "maxProperties": 50,
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": { "$ref": "#/$defs/capability" }
+        },
+        "steps": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/step" } },
+        "groups": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/group" } },
+        "features": {
+            "type": "object",
+            "maxProperties": 200,
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": { "$ref": "#/$defs/feature" }
+        },
+        "troubleshooting": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/troubleshootingRow" } }
+    },
+    "$defs": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "text": { "type": "string", "maxLength": 2000 },
+        "lines": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/text" } },
+        "condition": {
+            "type": "object",
+            "description": "Every key present must hold. An object with none of these keys never matches.",
+            "properties": {
+                "always": { "type": "boolean" },
+                "requires": { "$ref": "#/$defs/id" },
+                "tag": { "$ref": "#/$defs/id" }
+            }
+        },
+        "login": {
+            "type": "object",
+            "required": ["account", "use"],
+            "properties": {
+                "account": { "$ref": "#/$defs/text" },
+                "use": { "$ref": "#/$defs/text" },
+                "when": { "$ref": "#/$defs/condition" }
+            }
+        },
+        "capability": {
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+                "title": { "$ref": "#/$defs/text" },
+                "summary": { "$ref": "#/$defs/text" },
+                "getIt": { "$ref": "#/$defs/lines" }
+            }
+        },
+        "step": {
+            "type": "object",
+            "required": ["id", "order", "section", "text"],
+            "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "order": { "type": "number" },
+                "section": { "enum": ["setup", "test", "confirm"] },
+                "title": { "$ref": "#/$defs/text" },
+                "text": { "$ref": "#/$defs/text" },
+                "commands": { "$ref": "#/$defs/lines" },
+                "items": { "$ref": "#/$defs/lines" },
+                "terminal": { "$ref": "#/$defs/text" },
+                "surface": { "enum": ["terminal", "page"] },
+                "fallbackText": { "$ref": "#/$defs/text" },
+                "when": { "$ref": "#/$defs/condition" },
+                "replaces": { "$ref": "#/$defs/id" }
+            }
+        },
+        "group": {
+            "type": "object",
+            "required": ["id", "order", "match", "title", "terminal"],
+            "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "order": { "type": "number" },
+                "match": { "$ref": "#/$defs/condition" },
+                "title": { "$ref": "#/$defs/text" },
+                "terminal": { "$ref": "#/$defs/text" },
+                "page": { "$ref": "#/$defs/text" }
+            }
+        },
+        "card": {
+            "type": "object",
+            "properties": {
+                "needs": { "$ref": "#/$defs/text" },
+                "amount": { "$ref": "#/$defs/text" },
+                "enter": { "$ref": "#/$defs/lines" },
+                "howTo": { "$ref": "#/$defs/lines" },
+                "success": { "$ref": "#/$defs/text" },
+                "notes": { "$ref": "#/$defs/lines" }
+            }
+        },
+        "feature": {
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+                "title": { "$ref": "#/$defs/text" },
+                "tags": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/id" } },
+                "requires": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/id" } },
+                "card": { "$ref": "#/$defs/card" }
+            }
+        },
+        "troubleshootingRow": {
+            "type": "object",
+            "required": ["symptom", "fix"],
+            "properties": {
+                "symptom": { "$ref": "#/$defs/text" },
+                "fix": { "$ref": "#/$defs/text" }
+            }
+        }
+    }
+}

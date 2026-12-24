@@ -2,13 +2,13 @@
   "name": "paypal-developer-cli-assets",
   "private": true,
   "license": "Apache-2.0",
-  "description": "Tests and checks for the webhook assets that paypal init copies; not published",
+  "description": "Tests and checks for the assets that paypal init reads (webhook assets, init feature list, first-run guide); not published",
   "engines": {
     "node": ">=20.15"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test assets/webhooks/test/*.test.ts"
+    "test": "tsx --test assets/webhooks/test/*.test.ts assets/test/*.test.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
