@@ -1,0 +1,14 @@
+{
+    "schemaVersion": 1,
+    "features": {
+        "paypal-payments": { "categories": ["common"] },
+        "paypal-payments-one-time-payment-with-vault": { "categories": ["common"] },
+        "card-fields-one-time-payment": { "categories": ["common"] },
+        "local-payment-methods-bancontact-payments": { "categories": ["common"] },
+        "local-payment-methods-eps-payments": { "categories": ["common"] },
+        "local-payment-methods-multibanco-payments": { "categories": ["common"] },
+        "local-payment-methods-p24payments": { "categories": ["common"] },
+        "local-payment-methods-sepa-payments": { "categories": ["common"] },
+        "local-payment-methods-trustly-payments": { "categories": ["common"] }
+    }
+}

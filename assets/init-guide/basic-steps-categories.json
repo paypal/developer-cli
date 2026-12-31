@@ -1,0 +1,12 @@
+{
+    "schemaVersion": 1,
+    "categories": {
+        "common": [
+            { "text": "Get your API keys: open https://developer.paypal.com/dashboard/applications/sandbox, open an app (or click Create App), and copy its Client ID and Secret" },
+            { "text": "Copy {{outDir}}/.env.example to {{outDir}}/.env, then fill in PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET (leave PAYPAL_ENVIRONMENT=sandbox)" },
+            { "text": "cd {{outDir}} && npm install" },
+            { "text": "npm start" },
+            { "text": "Open http://localhost:{{port}} in your browser" }
+        ]
+    }
+}
