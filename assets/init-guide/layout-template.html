@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>PayPal Integration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --pp-bg: #fff; --pp-surface: #fff; --pp-surface-2: rgba(5, 55, 130, .04);
+        --pp-text: #000; --pp-text-2: rgba(0, 0, 0, .63); --pp-inverse: #fff;
+        --pp-border: rgba(0, 0, 0, .16); --pp-border-2: rgba(5, 55, 130, .08); --pp-focus: #0066f5;
+        --pp-ok: #008053; --pp-ok-bg: #e6faee; --pp-info-bg: #e3f7ff; --pp-code: rgba(5, 55, 130, .08);
+        --pp-shadow: 0 4px 24px rgba(0, 0, 0, .08);
+        --pp-font: "PayPalProTextWeb", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --pp-bg: #000; --pp-surface: #1a1a1a; --pp-surface-2: rgba(129, 129, 129, .2);
+          --pp-text: #fff; --pp-text-2: rgba(255, 255, 255, .72); --pp-inverse: #000;
+          --pp-border: rgba(204, 204, 204, .28); --pp-border-2: rgba(204, 204, 204, .16);
+          --pp-ok: #73e6ab; --pp-ok-bg: rgba(115, 230, 171, .14); --pp-info-bg: rgba(96, 205, 255, .14); --pp-code: rgba(255, 255, 255, .12);
+        }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--pp-bg); color: var(--pp-text); font: 16px/1.5 var(--pp-font); }
+      main { max-width: 51rem; margin: 0 auto; padding: 2rem 1rem 3.5rem; }
+      h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 .25rem; }
+      h2 { font-size: 1.25rem; margin: 0; }
+      .lead { margin: 0 0 1.5rem; color: var(--pp-text-2); }
+      a { color: var(--pp-text); }
+      code { background: var(--pp-code); padding: .05rem .4rem; border-radius: 4px; font-size: .875em; }
+      .card { border: 1px solid var(--pp-border); border-radius: 12px; background: var(--pp-surface); margin-bottom: 1rem; }
+      .card > header, .card > summary { align-items: center; gap: .75rem; padding: 1.25rem 1.5rem; }
+      .card > header { display: flex; justify-content: space-between; flex-wrap: wrap; }
+      .card > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+      .card > summary .chips { justify-content: flex-end; }
+      .card > summary { cursor: pointer; list-style: none; }
+      .card > summary::-webkit-details-marker { display: none; }
+      .card > summary::after { content: "▾"; color: var(--pp-text-2); }
+      details.card[open] > summary::after { transform: rotate(180deg); }
+      details.card[open] { border-color: var(--pp-text); box-shadow: var(--pp-shadow); }
+      .body { padding: 0 1.5rem 1.5rem; }
+      .chips { display: flex; gap: .5rem; flex-wrap: wrap; }
+      .chip { font-size: .75rem; font-weight: 700; padding: .1rem .65rem; border-radius: 999px; background: var(--pp-surface-2); color: var(--pp-text-2); }
+      .steps { list-style: none; margin: 0; padding: 0; }
+      .steps > li { padding: .85rem 0; border-top: 1px solid var(--pp-border-2); }
+      .steps > li:first-child { border-top: 0; }
+      .row { display: flex; gap: .75rem; align-items: center; }
+      .row .tx { flex: 1; }
+      .dot { display: inline-grid; place-items: center; width: 1.625rem; height: 1.625rem; border-radius: 999px; background: var(--pp-text); color: var(--pp-inverse); font-size: .8rem; font-weight: 700; flex: none; }
+      details.hp > summary { list-style: none; cursor: pointer; }
+      details.hp > summary::-webkit-details-marker { display: none; }
+      .help-chip { font-size: .8rem; font-weight: 600; padding: .25rem .75rem; border-radius: 999px; border: 1px solid var(--pp-border); display: inline-flex; gap: .4rem; align-items: center; white-space: nowrap; }
+      .help-chip::before { content: "?"; display: grid; place-items: center; width: 1rem; height: 1rem; border-radius: 50%; background: var(--pp-text); color: var(--pp-inverse); font-size: .65rem; }
+      details.hp[open] .help-chip { background: var(--pp-text); color: var(--pp-inverse); }
+      details.hp[open] .help-chip::before { background: var(--pp-inverse); color: var(--pp-text); }
+      .panel { margin: .65rem 0 0 2.375rem; padding: .9rem 1rem; border-radius: 10px; background: var(--pp-info-bg); font-size: .875rem; }
+      .panel b.t { display: block; margin-bottom: .25rem; }
+      .panel p { margin: 0 0 .25rem; }
+      .panel ol { margin: .4rem 0 0; padding-left: 1.2rem; }
+      .panel li { margin: .3rem 0; }
+      .result { display: flex; gap: .5rem; margin-top: .75rem; padding: .75rem 1rem; border-radius: 8px; background: var(--pp-ok-bg); color: var(--pp-ok); font-weight: 600; font-size: .875rem; }
+      .open { display: inline-block; margin-top: 1.25rem; padding: .6rem 1.5rem; border-radius: 999px; background: var(--pp-text); color: var(--pp-inverse); text-decoration: none; font-weight: 700; font-size: .95rem; }
+      .open:hover { opacity: .88; }
+      .open:focus-visible, summary:focus-visible { outline: 2px solid var(--pp-focus); outline-offset: 2px; }
+      h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
+      table { border-collapse: collapse; width: 100%; font-size: .875rem; }
+      td { padding: .5rem 0; border-top: 1px solid var(--pp-border-2); vertical-align: top; }
+      td:first-child { width: 42%; padding-right: 1rem; }
+      @media (max-width: 36rem) { .card > header, .card > summary { padding: 1rem; } .card > summary { grid-template-columns: minmax(0, 1fr) auto; } .card > summary .chips { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; } .body { padding: 0 1rem 1rem; } .panel { margin-left: 0; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Test your integration</h1>
+      <p class="lead">Sandbox only. Follow the steps for each feature.</p>{{cards}}{{more}}{{troubleshooting}}
+    </main>
+  </body>
+</html>
+
+<!-- @fragment card-open -->
+<section class="card" id="feature-{{id}}">
+  <header><h2>{{title}}</h2>{{chips}}</header>
+  <div class="body">{{body}}</div>
+</section>
+<!-- @end -->
+
+<!-- @fragment card-closed -->
+<details class="card" id="feature-{{id}}">
+  <summary><h2>{{title}}</h2>{{chips}}</summary>
+  <div class="body">{{body}}</div>
+</details>
+<!-- @end -->
+
+<!-- @fragment chips -->
+<span class="chips">{{chips}}</span>
+<!-- @end -->
+
+<!-- @fragment chip -->
+<span class="chip">{{text}}</span>
+<!-- @end -->
+
+<!-- @fragment body -->
+<ol class="steps">{{steps}}</ol>{{result}}{{open}}
+<!-- @end -->
+
+<!-- @fragment step -->
+<li><div class="row"><span class="dot">{{n}}</span><span class="tx">{{text}}</span></div></li>
+<!-- @end -->
+
+<!-- @fragment step-help -->
+<li><details class="hp"><summary class="row"><span class="dot">{{n}}</span><span class="tx">{{text}}</span><span class="help-chip">{{label}}</span></summary>
+<div class="panel"><b class="t">{{title}}</b><p>{{about}}</p><ol>{{helpsteps}}</ol></div></details></li>
+<!-- @end -->
+
+<!-- @fragment help-step -->
+<li>{{text}}</li>
+<!-- @end -->
+
+<!-- @fragment result -->
+<div class="result"><span aria-hidden="true">✓</span><span>{{text}}</span></div>
+<!-- @end -->
+
+<!-- @fragment open -->
+<div><a class="open" href="{{href}}" target="_blank" rel="noopener">{{label}} ↗</a></div>
+<!-- @end -->
+
+<!-- @fragment more -->
+<section id="other-examples"><h2>More examples</h2>{{links}}</section>
+<!-- @end -->
+
+<!-- @fragment troubleshooting -->
+<details class="card">
+  <summary><h2>Stuck? Troubleshooting</h2></summary>
+  <div class="body"><table>{{rows}}</table></div>
+</details>
+<!-- @end -->
+
+<!-- @fragment row -->
+<tr><td>{{symptom}}</td><td>{{fix}}</td></tr>
+<!-- @end -->
