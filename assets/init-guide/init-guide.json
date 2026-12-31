@@ -1,0 +1,247 @@
+{
+    "schemaVersion": 1,
+    "helps": {
+        "sandbox-buyer": {
+            "label": "How to get one",
+            "title": "Get a sandbox buyer",
+            "about": "A test shopper PayPal creates for you. Your real PayPal login won't work in the popup.",
+            "steps": [
+                "Open the [Developer Dashboard](https://developer.paypal.com/dashboard/) and set the toggle to **Sandbox**.",
+                "Go to **Testing Tools → Sandbox Accounts** and find the row with Type **Personal**.",
+                "Click **⋯ → View/Edit Account**, then copy the **Email** and the **System Generated Password**.",
+                "No account yet? Click **Create account**, choose **Personal (Buyer Account)** and the United States, and set a password."
+            ]
+        },
+        "test-card": {
+            "label": "Other cards",
+            "title": "Use a different test card",
+            "about": "Sandbox accepts only test cards. Real cards are declined.",
+            "steps": [
+                "Open [Card Testing](https://developer.paypal.com/tools/sandbox/card-testing), choose **Visa** and **United States of America**, then click **Generate Credit Card**.",
+                "A generated card shows its expiry as MM/YYYY (for example 07/2027). Type it as **MM/YY** (07/27)."
+            ]
+        }
+    },
+    "features": {
+        "paypal-payments": {
+            "title": "PayPal Payments",
+            "chips": [
+                "Sandbox buyer",
+                "Popup",
+                "USD"
+            ],
+            "steps": [
+                {
+                    "text": "Click the **PayPal** button."
+                },
+                {
+                    "text": "Log in with your **sandbox buyer** account.",
+                    "help": "sandbox-buyer"
+                },
+                {
+                    "text": "**Approve** the payment. The popup closes and the page captures the order."
+                }
+            ],
+            "result": "Order successfully captured!"
+        },
+        "paypal-payments-one-time-payment-with-vault": {
+            "title": "PayPal + Save for Later (Vault)",
+            "chips": [
+                "Sandbox buyer",
+                "Popup",
+                "USD"
+            ],
+            "steps": [
+                {
+                    "text": "Click **PayPal** and log in with your **sandbox buyer** account.",
+                    "help": "sandbox-buyer"
+                },
+                {
+                    "text": "Agree to save PayPal for future purchases, then **approve**."
+                }
+            ],
+            "result": "Order successfully captured!"
+        },
+        "card-fields-one-time-payment": {
+            "title": "Card Fields",
+            "chips": [
+                "Test card",
+                "No popup",
+                "USD"
+            ],
+            "steps": [
+                {
+                    "text": "Enter the card `4012 8888 8888 1881`, expiry `12/30`, CVV `123` and any name.",
+                    "help": "test-card"
+                },
+                {
+                    "text": "Click **Pay**."
+                }
+            ],
+            "result": "Order successfully captured!"
+        },
+        "local-payment-methods-bancontact-payments": {
+            "title": "Bancontact",
+            "chips": [
+                "No login",
+                "Popup",
+                "EUR · Belgium"
+            ],
+            "steps": [
+                {
+                    "text": "Enter any full name (for example `Jan Peeters`)."
+                },
+                {
+                    "text": "Click the **Bancontact** button."
+                },
+                {
+                    "text": "**Approve** on the PayPal sandbox page that opens in a popup."
+                }
+            ],
+            "result": "Payment successful! Order ID: …"
+        },
+        "local-payment-methods-eps-payments": {
+            "title": "EPS",
+            "chips": [
+                "No login",
+                "Popup",
+                "EUR · Austria"
+            ],
+            "steps": [
+                {
+                    "text": "Enter any full name."
+                },
+                {
+                    "text": "Click the **EPS** button."
+                },
+                {
+                    "text": "**Approve** on the PayPal sandbox page that opens in a popup."
+                }
+            ],
+            "result": "Payment successful! Order ID: …"
+        },
+        "local-payment-methods-multibanco-payments": {
+            "title": "Multibanco",
+            "chips": [
+                "No login",
+                "Popup",
+                "EUR · Portugal"
+            ],
+            "steps": [
+                {
+                    "text": "Enter any full name."
+                },
+                {
+                    "text": "Click the **Multibanco** button."
+                },
+                {
+                    "text": "**Approve** on the PayPal sandbox page that opens in a popup."
+                }
+            ],
+            "result": "Payment successful! Order ID: …"
+        },
+        "local-payment-methods-p24payments": {
+            "title": "Przelewy24 (P24)",
+            "chips": [
+                "No login",
+                "Popup",
+                "PLN · Poland"
+            ],
+            "steps": [
+                {
+                    "text": "Enter any full name and a valid email (for example `buyer@example.com`)."
+                },
+                {
+                    "text": "Click the **Przelewy24** button."
+                },
+                {
+                    "text": "**Approve** on the PayPal sandbox page that opens in a popup."
+                }
+            ],
+            "result": "Payment successful! Order ID: …"
+        },
+        "local-payment-methods-sepa-payments": {
+            "title": "SEPA",
+            "chips": [
+                "No login",
+                "Popup",
+                "EUR · Germany"
+            ],
+            "steps": [
+                {
+                    "text": "Click the SEPA **button**, not the logo above it (the logo is not clickable)."
+                },
+                {
+                    "text": "Complete the PayPal sandbox page that opens in a popup."
+                }
+            ],
+            "result": "Payment successful! Order ID: …"
+        },
+        "local-payment-methods-trustly-payments": {
+            "title": "Trustly",
+            "chips": [
+                "No login",
+                "Popup",
+                "SEK · Sweden"
+            ],
+            "steps": [
+                {
+                    "text": "Enter any full name and any valid email."
+                },
+                {
+                    "text": "Click the **Trustly** button."
+                },
+                {
+                    "text": "**Approve** on the PayPal sandbox page that opens in a popup."
+                }
+            ],
+            "result": "Payment successful! Order ID: …"
+        }
+    },
+    "troubleshooting": [
+        {
+            "symptom": "`Missing API credentials`",
+            "fix": "`.env` is missing, or still has `YOUR_CLIENT_ID`. Check `.env`, then restart the server."
+        },
+        {
+            "symptom": "`401` or `invalid_client`",
+            "fix": "The keys were copied wrong, or they are Live keys. Copy them again from the **Sandbox** tab."
+        },
+        {
+            "symptom": "`EADDRINUSE :8080`",
+            "fix": "Set `PORT=3000` in `.env`, then restart."
+        },
+        {
+            "symptom": "The button does nothing, or no popup opens",
+            "fix": "Allow popups for localhost."
+        },
+        {
+            "symptom": "\"Your login info isn't correct\" in the popup",
+            "fix": "You used your real PayPal login. Use your sandbox buyer account."
+        },
+        {
+            "symptom": "The popup logs you in as your seller (Business) test account",
+            "fix": "You are signed in to sandbox.paypal.com with your seller (Business) test account in another tab. Use a private window."
+        },
+        {
+            "symptom": "Only the PayPal button shows",
+            "fix": "Normal. Pay Later and Credit show only if the buyer is eligible."
+        },
+        {
+            "symptom": "\"… is not eligible\" (local payment methods)",
+            "fix": "Don't change the sample's country or currency. If it persists, log in to sandbox.paypal.com as the Business account → profile icon → Account Settings → **Payment methods**, and enable the method and its currency."
+        },
+        {
+            "symptom": "The Vault page shows only `Failed to initialize the PayPal Web SDK`",
+            "fix": "Bad secret, or Vault isn't enabled. In the Dashboard open your app → Accept payments → Advanced options and tick **Vault**."
+        },
+        {
+            "symptom": "The PayPal Payments or Card Fields page shows only a heading",
+            "fix": "No button or field is eligible for this merchant, and the sample shows no message."
+        },
+        {
+            "symptom": "You edited `.env` and nothing changed",
+            "fix": "Press Ctrl+C in the terminal, then run `npm start` again."
+        }
+    ]
+}
